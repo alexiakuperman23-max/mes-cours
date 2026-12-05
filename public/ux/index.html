@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="relais" content="1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piloter un projet UX</title>
+<style>
+/* VOICE: un cours vivant, projeté en salle, qui fait jouer le public
+   IDEA: le tableau de bord d'une agence UX : planning, équipe, scène de soutenance
+   PICTURE: chaque interaction se teste en vrai : écran à gauche, téléphone à droite
+   COLOUR and TYPE: même famille que « Digitaliser un événement » : aplats bleu, rouge, sarcelle, rose, jaune
+   LAYOUT: scène 1600×900 mise à l'échelle, barre de régie en haut et en bas */
+:root{
+  --ink:#0A0A0E;--ink2:#121219;--ink3:#1B1B25;
+  --blanc:#fff;--sous:#FFD84D;--rouge:#FF5A4F;--vert:#3BD98A;--bleu:#5AA9FF;
+  --display:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --texte:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --mono:Menlo,'SF Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--blanc);font-family:var(--texte)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;background:var(--ink)}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;--bg:#2830E6;--card:rgba(0,0,0,.2);--rouge:#FF4F8B;background:var(--bg)}
+.slide[data-p^="Partie 2"],.slide[data-p="Fin"]{--bg:#F2452F;--rouge:#1B1FA8}
+.slide[data-p^="Partie 3"]{--bg:#0A8A8F;--rouge:#1B1FA8}
+.slide[data-p^="Partie 4"]{--bg:#E3206F;--rouge:#1B1FA8}
+.slide[data-p="Cas réels"]{--bg:#E85D04;--rouge:#1B1FA8}
+.slide.chap{--bg:#FFD93B;--rouge:#F2452F}
+.chap .in{color:#14121c}.chap .kick{color:#14121c}
+.slide.on{display:block;animation:entre .5s ease both}
+@keyframes entre{from{opacity:0}to{opacity:1}}
+.slide::before{content:"";position:absolute;inset:-20%;background:
+  radial-gradient(38% 34% at 16% 20%,rgba(255,216,77,.10),transparent 70%),
+  radial-gradient(34% 30% at 88% 82%,rgba(255,90,79,.13),transparent 70%),
+  radial-gradient(50% 40% at 60% 0%,rgba(255,255,255,.05),transparent 70%);
+  animation:lueur 24s ease-in-out infinite alternate;pointer-events:none}
+@keyframes lueur{to{transform:translate3d(4%,-3%,0) rotate(3deg) scale(1.08)}}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:screen;z-index:3;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.in{position:absolute;inset:92px 110px 100px;display:flex;flex-direction:column;justify-content:center;gap:24px;z-index:2}
+.in.haut{justify-content:flex-start}
+h1,h2,h3,p{margin:0}
+.kick{font-family:var(--mono);font-size:22px;letter-spacing:.03em;font-weight:700;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kick::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--rouge);animation:rec 1.6s infinite;flex:none}
+@keyframes rec{0%{box-shadow:0 0 0 0 rgba(255,90,79,.55)}100%{box-shadow:0 0 0 16px rgba(255,90,79,0)}}
+.tag{font-family:var(--mono);font-size:17px;background:rgba(0,0,0,.28);color:#fff;border-radius:99px;padding:3px 14px}
+.tag.j{color:var(--sous)}.tag.v{color:#fff;background:rgba(255,255,255,.22)}
+h2{font-family:var(--display);font-weight:800;font-size:64px;line-height:1.03;letter-spacing:-.025em;max-width:1340px}
+h2.moyen{font-size:52px}h2.petit{font-size:44px}
+h3{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1}
+.lead{font-size:32px;line-height:1.3;max-width:1240px;font-weight:600}
+mark{background:none;color:var(--sous)}
+.question{font-family:var(--display);font-weight:800;font-size:46px;line-height:1.1;display:flex;gap:24px;align-items:flex-start;max-width:1380px}
+.question::before{content:"?";flex:none;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--rouge);font-size:50px}
+.question.petit{font-size:38px}.question.petit::before{width:56px;height:56px;font-size:38px}
+.reponse{display:flex;gap:22px;align-items:baseline;border:3px solid #fff;border-radius:18px;padding:14px 26px;font-size:29px;line-height:1.28;font-weight:700;background:rgba(0,0,0,.22);max-width:1380px}
+.reponse>b{flex:none;font-family:var(--mono);font-size:20px;color:var(--sous)}
+.def{border-left:8px solid var(--rouge);padding:4px 0 4px 26px;font-size:32px;line-height:1.3;max-width:1340px;font-weight:600}
+.note{font-family:var(--mono);font-size:18px;line-height:1.4;border-left:4px solid rgba(255,255,255,.8);padding-left:14px;color:#fff}
+.pas{opacity:0;transform:translateY(30px);filter:blur(6px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
+.pas.vu{opacity:1;transform:none;filter:none}
+.cache{display:none!important}
+.grille{display:grid;gap:20px;grid-template-columns:repeat(var(--c,3),minmax(0,1fr))}
+.carte{background:var(--card);border:2px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.carte .n{font-family:var(--mono);color:var(--sous);font-size:20px;font-weight:700}
+.carte h3{font-size:28px}
+.carte p{font-size:21px;line-height:1.35;color:#fff}
+.carte .ex{font-size:18px;color:var(--sous);line-height:1.35;margin-top:auto;padding-top:6px}
+.carte.j{border-color:var(--sous)}.carte.r{border-color:#fff;background:rgba(0,0,0,.32)}.carte.v{border-color:rgba(255,255,255,.7)}
+.carte.mini{padding:16px 20px}.carte.mini h3{font-size:24px}.carte.mini p{font-size:18px}
+.chap .gros{position:absolute;right:80px;bottom:-90px;font-family:var(--display);font-weight:900;font-size:620px;line-height:1;color:transparent;-webkit-text-stroke:4px rgba(20,18,28,.22);z-index:1}
+.chap h2{font-size:110px}
+.chap .lead{max-width:900px}
+.cover h1{font-family:var(--display);font-weight:900;font-size:136px;line-height:.95;letter-spacing:-.035em;max-width:900px}
+.intro-btn{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.6);font-size:20px}.intro-btn.on{background:var(--sous);color:#14121c;border-color:var(--sous)}
+.cover .ecrans{position:absolute;right:40px;top:120px;width:720px;height:620px;z-index:1;opacity:.95}
+#haut,#bas{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;padding:0 18px;font-family:var(--mono);font-size:13px;pointer-events:none}
+#haut{top:0;height:44px;justify-content:space-between}
+#haut b{color:var(--blanc)}#haut i{color:var(--sous);font-style:normal}
+#haut .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rouge);margin-right:8px}
+#bas{bottom:0;height:52px}
+#bas button{pointer-events:auto;background:var(--ink3);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:13px}
+#bas button.j{border-color:var(--sous);color:var(--sous)}
+#bas .piste{flex:1;height:8px;background:#222230;border-radius:9px;overflow:hidden;pointer-events:auto;cursor:pointer}
+#bas .piste i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rouge),var(--sous));transition:width .4s}
+#bas .t{color:var(--sous)}
+#haut>span,#bas>span{background:rgba(0,0,0,.45);padding:5px 10px;border-radius:8px}
+#som{position:fixed;inset:0;z-index:40;background:rgba(5,5,8,.94);display:none;padding:60px 8vw;overflow:auto}
+#som.on{display:block}
+#som h2{font-size:40px;margin-bottom:20px}
+#som ol{columns:3;gap:40px;font-size:17px;line-height:1.7;padding-left:28px}
+#som li{cursor:pointer;break-inside:avoid}#som li:hover{color:var(--sous)}
+#som li.ch{color:var(--sous);font-weight:700}
+.btn{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 18px;font-size:19px;font-weight:700}
+.btn:hover{border-color:var(--sous)}
+.btn.r{background:var(--rouge);border-color:var(--rouge)}
+.btn.v{border-color:var(--sous);color:var(--sous)}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:17px;color:#fff}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{position:relative;display:flex;gap:18px;align-items:center;text-align:left;background:var(--card);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 20px;font-size:25px;font-weight:600;overflow:hidden}
+.opt b{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--rouge);font-size:24px;z-index:1}
+.opt span{flex:1;z-index:1;line-height:1.25}
+.opt em{font-style:normal;font-family:var(--mono);font-size:22px;color:var(--sous);z-index:1;min-width:64px;text-align:right}
+.opt i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,216,77,.25);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.opt.bon{border-color:var(--sous);border-width:3px}.opt.bon b{background:var(--sous);color:#14121c}.opt.bon i{background:rgba(255,216,77,.38)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:56px;align-items:center;height:100%}
+.gauche{display:flex;flex-direction:column;gap:20px;min-width:0}
+.ecran{background:#0f0f1a;box-shadow:0 24px 60px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.12);border-radius:22px;padding:24px 28px;position:relative;min-height:330px}
+.ecran .lbl{position:absolute;top:-13px;left:22px;background:#0f0f1a;border-radius:6px;padding:0 10px;font-family:var(--mono);font-size:14px;color:var(--sous)}
+.astuce{display:flex;gap:14px;font-size:20px;line-height:1.35;color:#fff}
+.astuce b{flex:none;font-family:var(--mono);font-size:15px;color:var(--ink);background:var(--sous);border-radius:6px;padding:3px 8px;height:fit-content}
+.tel{width:330px;height:640px;border-radius:46px;border:10px solid #2a2a36;background:#101016;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #000;padding:46px 18px 22px;position:relative;display:flex;flex-direction:column;gap:12px}
+.tel::before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:24px;border-radius:20px;background:#000}
+.tel .app{font-family:var(--mono);font-size:12px;color:#9a9bab;display:flex;justify-content:space-between}
+.tel .q{font-size:20px;font-weight:800;line-height:1.2}
+.tel .choix{background:#1d1d29;border:2px solid #34344a;border-radius:14px;padding:12px 14px;font-size:17px;font-weight:600;text-align:left}
+.tel .choix:hover,.tel .choix.ok{border-color:var(--sous)}
+.tel input{background:#1d1d29;border:2px solid #34344a;border-radius:12px;padding:12px;font-size:16px;width:100%;outline:none}
+.tel input:focus{border-color:var(--sous)}
+.tel .envoi{background:var(--rouge);border:0;border-radius:12px;padding:12px;font-weight:800;font-size:17px}
+.tel .pied{margin-top:auto;font-size:13px;color:#8d8ea0;text-align:center;font-family:var(--mono)}
+.tel .merci{color:var(--vert);font-size:15px;font-weight:700;min-height:20px}
+.nuage{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:center;align-content:center;min-height:300px}
+.nuage span{font-family:var(--display);font-weight:800;line-height:1;transition:font-size .4s}
+.barres{display:flex;flex-direction:column;gap:16px}
+.barre{display:grid;grid-template-columns:360px minmax(0,1fr) 70px;gap:16px;align-items:center;font-size:22px;font-weight:600}
+.barre .p{height:34px;background:#1b1b25;border-radius:8px;overflow:hidden}
+.barre .p i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rouge),var(--sous));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.barre em{font-style:normal;font-family:var(--mono);color:var(--sous);text-align:right}
+.qa{display:flex;flex-direction:column;gap:10px;max-height:380px;overflow:hidden}
+.qa .it{display:flex;gap:16px;align-items:center;background:var(--ink3);border-radius:14px;padding:12px 16px;font-size:21px;line-height:1.3}
+.qa .it button{flex:none;width:66px;border:2px solid var(--sous);background:none;border-radius:12px;color:var(--sous);font-family:var(--mono);font-size:17px;padding:4px 0;line-height:1.2}
+.qa .it.top{outline:2px solid var(--vert)}
+.qa .it span{flex:1}.qa .it button.del{width:40px;border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.6);font-size:16px}
+.qa .it small{display:block;font-size:15px;color:#9a9bab;font-family:var(--mono)}
+.qz-q{font-size:34px;font-weight:800;line-height:1.15}
+.qz-t{height:10px;background:#1b1b25;border-radius:9px;overflow:hidden}.qz-t i{display:block;height:100%;background:var(--sous);width:100%}
+.qz-o{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qz-o button{border:0;border-radius:14px;padding:18px;font-size:22px;font-weight:700;text-align:left;color:#fff}
+.qz-o button:nth-child(1){background:#c9372f}.qz-o button:nth-child(2){background:#2e6fd1}.qz-o button:nth-child(3){background:#c99a10}.qz-o button:nth-child(4){background:#1f9a5d}
+.qz-o button.non{opacity:.25}
+.qz-how{grid-column:1/-1;display:grid;gap:10px}.qz-how p{display:flex;gap:14px;align-items:center;font-size:21px;line-height:1.3}.qz-how b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--sous);color:#14121c;font-size:18px}.qz-o button.oui{outline:4px solid #fff}
+.clas{display:flex;flex-direction:column;gap:8px}
+.clas div{display:flex;justify-content:space-between;background:#1d1d29;border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700}
+.clas div.moi{background:var(--sous);color:#111}
+.mur{columns:3;column-gap:14px;max-height:400px;overflow:hidden}
+.post{break-inside:avoid;background:var(--ink3);border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:18px;line-height:1.35;animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+.post .qui{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;margin-bottom:6px}
+.post .qui i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#111;font-size:14px}
+.post .h{color:var(--bleu)}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:none}}
+.reac{display:flex;gap:12px;flex-wrap:wrap}
+.reac button{font-size:34px;background:var(--ink3);border:2px solid rgba(255,255,255,.15);border-radius:16px;width:76px;height:76px}
+.vol{position:absolute;bottom:20px;font-size:46px;pointer-events:none;animation:vole 2.6s ease-out forwards;z-index:30}
+@keyframes vole{to{transform:translateY(-560px) translateX(var(--dx)) scale(1.3);opacity:0}}
+.compteurs{display:flex;gap:26px;font-family:var(--mono);font-size:22px}
+.frise{position:relative;display:grid;grid-template-columns:repeat(var(--f,6),minmax(0,1fr));gap:16px;padding-top:40px}
+.frise::before{content:"";position:absolute;top:16px;left:0;right:0;height:4px;background:#fff}
+.frise>div{position:relative;background:var(--card);border-radius:16px;padding:16px 18px}
+.frise>div::before{content:"";position:absolute;top:-32px;left:20px;width:16px;height:16px;border-radius:50%;background:var(--sous);box-shadow:0 0 0 6px var(--bg)}
+.frise .h{font-family:var(--mono);color:var(--sous);font-size:20px;font-weight:700}
+.frise h3{font-size:23px;margin:6px 0}
+.frise p{font-size:17px;line-height:1.35;color:#fff}
+.temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.temps>div{border-radius:20px;padding:24px;background:var(--card);border-top:8px solid var(--c)}
+.temps h3{color:var(--c);font-size:40px;margin-bottom:12px}
+.temps ul{margin:0;padding-left:22px;font-size:22px;line-height:1.5}
+.chrono{font-family:var(--mono);font-weight:700;font-size:240px;line-height:1;color:var(--sous);cursor:pointer;letter-spacing:-.04em}
+.chrono.fin{color:var(--rouge);animation:clig 1s infinite}
+@keyframes clig{50%{opacity:.3}}
+.nbs{display:flex;gap:8px;flex-wrap:wrap}
+.nbs button{width:52px;height:52px;border-radius:12px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.3);font-family:var(--display);font-size:22px;font-weight:800}
+.nbs button.on{background:var(--sous);color:#111;border-color:var(--sous)}
+.tir-cols{display:grid;grid-template-columns:720px minmax(0,1fr);gap:36px;align-items:start}
+.tir-g{display:flex;flex-direction:column;gap:18px}
+.tir-fen{border-radius:26px;border:5px solid var(--sous);background:#0b0b12;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.tir-fen::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 50%,rgba(255,216,77,.12),transparent 70%);opacity:0;transition:opacity .4s}
+.tir-fen.roule::before{opacity:1;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+.tir-agence{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--sous)}
+.tir-nom{font-family:var(--display);font-weight:900;font-size:64px;line-height:1.05;letter-spacing:-.02em;min-height:68px}
+.tir-fen.roule .tir-nom{filter:blur(1.5px);color:var(--sous)}
+.tir-fen.pose{border-color:#fff;animation:pose .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes pose{0%{transform:scale(1.08)}100%{transform:none}}
+.tir-ev{font-size:30px;font-weight:800;color:var(--sous);min-height:36px;line-height:1.2}
+.tir-ct{font-size:24px;font-weight:700;line-height:1.3;min-height:32px;color:#dcdde6}
+.tir-ct.carte{color:#fff;background:var(--rouge);border-radius:14px;padding:10px 18px}
+.tir-ct.carte.roule{filter:blur(1px);opacity:.85}
+.tir-nb{display:flex;gap:14px;align-items:center;font-family:var(--mono);font-size:17px}
+.tir-liste{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.tir-l{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid rgba(255,255,255,.25);font-size:17px;line-height:1.25}
+.tir-l b{font-family:var(--mono);font-size:14px;color:var(--sous)}
+.tir-l span{font-family:var(--display);font-weight:800;font-size:20px}
+.tir-l i{font-style:normal;font-size:14px;font-weight:700;opacity:.9}
+.tir-l.ok{border-color:var(--sous);animation:flip .6s cubic-bezier(.2,.8,.2,1) both}
+.tir-l.cur{border-color:#fff;border-style:dashed}
+@keyframes flip{from{opacity:0;transform:perspective(600px) rotateY(80deg)}to{opacity:1;transform:none}}
+.univers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.univers>div{background:var(--card);border-radius:18px;padding:20px;border-top:6px solid var(--c)}
+.univers h3{font-size:24px;color:var(--c);margin-bottom:12px}
+.univers p{font-size:19px;line-height:1.35;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.univers p small{display:block;color:rgba(255,255,255,.8);font-size:15px}
+.twists{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tw-c{aspect-ratio:3/2.1;border-radius:18px;background:#14121c;border:3px solid var(--sous);transform:rotate(var(--r,0deg));padding:18px;display:flex;flex-direction:column;gap:8px}
+.tw-c b{font-family:var(--mono);color:var(--sous);font-size:15px}
+.tw-c h3{font-size:24px}
+.tw-c p{font-size:16px;color:#d5d6e0;line-height:1.35}
+.cas-g{display:grid;grid-template-columns:480px minmax(0,1fr);gap:56px;align-items:center;height:100%}
+.affiche{background:var(--a);border-radius:28px;padding:34px 34px 30px;min-height:600px;display:flex;flex-direction:column;gap:10px;box-shadow:0 30px 70px rgba(0,0,0,.35);transform:rotate(-2deg);position:relative;overflow:hidden}
+.affiche::after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.14)}
+.affiche .fmt{align-self:flex-start;font-family:var(--mono);font-size:16px;font-weight:700;background:#fff;color:#14121c;border-radius:99px;padding:4px 14px}
+.affiche .date{font-family:var(--mono);font-size:18px;margin-top:8px}
+.affiche h3{font-size:48px;line-height:1.02;letter-spacing:-.02em}
+.affiche .titre{font-size:24px;font-weight:700;opacity:.9}
+.affiche .big{margin-top:auto;font-family:var(--display);font-weight:900;font-size:118px;line-height:.9;letter-spacing:-.04em}
+.affiche .bl{font-size:20px;line-height:1.3;font-weight:600}
+.detail{display:flex;flex-direction:column;gap:16px}
+.bloc{background:var(--card);border-radius:16px;padding:14px 20px}
+.bloc b{font-family:var(--mono);font-size:15px;color:var(--sous)}
+.bloc p{font-size:21px;line-height:1.38;margin-top:4px}
+.video{align-self:flex-start;display:inline-flex;gap:10px;align-items:center;background:#fff;color:#14121c;text-decoration:none;font-weight:800;font-size:21px;border-radius:14px;padding:12px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.video:hover{background:var(--sous)}
+.detail .reponse{font-size:24px}
+.raci{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.raci>div{background:var(--card);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.raci .l{font-family:var(--display);font-weight:900;font-size:92px;line-height:.9;color:var(--sous)}
+.raci h3{font-size:26px}.raci p{font-size:19px;line-height:1.35}
+.raci .qui{margin-top:auto;font-family:var(--mono);font-size:16px;background:#fff;color:#14121c;border-radius:10px;padding:6px 10px;font-weight:700}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.vs>div{border-radius:20px;padding:22px 26px;background:var(--card)}
+.vs .non{border:3px dashed rgba(255,255,255,.55)}.vs .oui{border:3px solid var(--sous)}
+.vs b{font-family:var(--mono);font-size:17px;color:var(--sous)}
+.vs p{font-size:25px;line-height:1.35;font-weight:600;margin-top:8px}
+.coin{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:700;background:#14121c;color:var(--sous);border-radius:8px;padding:3px 9px;align-self:flex-start}
+#qrbig{position:fixed;inset:0;z-index:45;background:rgba(10,10,20,.92);display:none;align-items:center;justify-content:center;gap:60px;padding:40px}
+#qrbig.on{display:flex}
+#qrbig .qrbox{background:#fff;padding:22px;border-radius:24px}
+#qrbig .qrbox img,#qrbig .qrbox canvas{display:block;width:min(52vh,420px)!important;height:auto!important}
+#qrbig h2{font-size:clamp(28px,4vw,56px);max-width:620px}
+#qrbig p{font-size:20px;line-height:1.4;max-width:560px;margin-top:14px}
+#qrbig .url{font-family:var(--mono);font-size:15px;color:var(--sous);word-break:break-all}
+#qrbig .fermer{position:absolute;top:20px;right:24px}
+.qrmini{position:absolute;right:16px;top:50px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.qrmini .qrbox{background:#fff;padding:7px;border-radius:12px;width:104px;height:104px}
+.qrmini .qrbox img,.qrmini .qrbox canvas{width:90px!important;height:90px!important;display:block}
+.qrmini span{font-family:var(--mono);font-size:12px;font-weight:700;background:rgba(0,0,0,.4);padding:2px 8px;border-radius:6px}
+.qrin{display:flex;gap:22px;align-items:center;margin-top:16px}
+.qrin .qrbox{background:#fff;padding:10px;border-radius:14px;flex:none}
+.qrin .qrbox img,.qrin .qrbox canvas{width:150px!important;height:150px!important;display:block}
+.qrin p{font-size:20px;line-height:1.35}
+#nbtel{color:var(--vert)}
+#telapp{display:none}
+body.mtel{overflow:auto;background:#2830E6}
+body.mtel #stage,body.mtel #haut,body.mtel #bas,body.mtel #som,body.mtel #edbar,body.mtel #qrbig{display:none!important}
+body.mtel #telapp{display:block;min-height:100vh;padding:18px 18px 40px;max-width:560px;margin:0 auto;font-size:18px}
+#telapp header{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:13px;margin-bottom:18px}
+#telapp .st{display:inline-flex;gap:6px;align-items:center}
+#telapp .st i{width:9px;height:9px;border-radius:50%;background:#aaa}
+#telapp .st.ok i{background:var(--vert)}
+#telapp h1{font-size:28px;line-height:1.15;margin:6px 0 16px}
+#telapp .k{font-family:var(--mono);font-size:13px;color:var(--sous);font-weight:700}
+#telapp .ch{display:block;width:100%;text-align:left;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:16px;font-size:19px;font-weight:700;margin-bottom:10px;color:#fff}
+#telapp .ch.sel{background:var(--sous);color:#14121c;border-color:var(--sous)}
+#telapp .ch b{display:inline-block;width:30px}
+#telapp input{width:100%;font-size:18px;padding:14px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;margin-bottom:10px;outline:none}
+#telapp input:focus{border-color:var(--sous)}
+#telapp .go{width:100%;background:var(--sous);color:#14121c;border:0;border-radius:14px;padding:15px;font-size:19px;font-weight:800}
+#telapp .ok{color:var(--sous);font-weight:700;min-height:26px;margin-top:10px}
+#telapp .em{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#telapp .em button{font-size:40px;padding:14px 0;border-radius:18px;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.3)}
+#telapp .qq{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:16px}
+#telapp .qq button{flex:none;border:2px solid var(--sous);background:none;color:var(--sous);border-radius:10px;padding:6px 10px;font-weight:800}
+#telapp .qq button.sel{background:var(--sous);color:#14121c}
+#telapp .qz{display:grid;gap:10px}
+#telapp .qz button{border:0;border-radius:16px;padding:20px 16px;font-size:19px;font-weight:800;color:#fff;text-align:left}
+#telapp .qz button:nth-child(1){background:#c9372f}#telapp .qz button:nth-child(2){background:#2e6fd1}#telapp .qz button:nth-child(3){background:#c99a10}#telapp .qz button:nth-child(4){background:#1f9a5d}
+#telapp .qz button.sel{outline:4px solid #fff}#telapp .qz.done button:not(.sel){opacity:.35}
+#telapp .att{text-align:center;padding:60px 10px;font-size:22px;font-weight:700;line-height:1.4}
+#telapp .att span{display:block;font-size:60px;margin-bottom:10px}
+body.edit .ed{outline:2px dashed rgba(255,216,77,.55);outline-offset:4px;border-radius:4px;cursor:text}
+body.edit .ed:focus{outline:3px solid var(--sous);background:rgba(255,216,77,.06)}
+.ed.modif{box-shadow:inset 0 -3px 0 rgba(59,217,138,.7)}
+#edbar{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:30;display:none;gap:10px;align-items:center;background:#1b1b25;border:2px solid var(--sous);border-radius:14px;padding:8px 12px;font-family:var(--mono);font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+body.edit #edbar{display:flex}
+#edbar b{color:var(--sous)}#edbar>*{white-space:nowrap}
+#edbar button{background:var(--ink3);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:13px}
+#edbar button.r{border-color:var(--rouge);color:var(--rouge)}
+#edmsg{color:var(--vert);min-width:120px}
+#bas button.on{background:var(--sous);color:#111}
+</style>
+<script>
+window.addEventListener('error',function(e){try{var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99;background:#b00020;color:#fff;font:14px monospace;padding:10px 14px;border-radius:10px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent+='Erreur : '+e.message+' (ligne '+e.lineno+':'+e.colno+')\n'}catch(x){}});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div id="haut"><span><span class="pt"></span><b>PILOTER UN PROJET UX</b> · <i id="partie">Ouverture</i></span><span id="pos">1 / 1</span></div>
+<div id="stage"><div id="deck">
+
+<!-- COUVERTURE -->
+<section class="slide cover" data-p="Ouverture" data-t="Couverture">
+  <svg class="ecrans" viewBox="0 0 720 620" aria-hidden="true">
+    <rect x="100" y="30" width="600" height="360" rx="22" fill="#121219" stroke="#FFD84D" stroke-opacity=".5" stroke-width="3"/>
+    <g font-family="Menlo,monospace" font-size="17" font-weight="700" fill="#FFD84D"><text x="135" y="72">À FAIRE</text><text x="335" y="72">EN COURS</text><text x="535" y="72">FAIT</text></g>
+    <g fill="#1d1d29" stroke="#34344a" stroke-width="2">
+      <rect x="130" y="90" width="170" height="66" rx="10"/><rect x="130" y="168" width="170" height="66" rx="10"/><rect x="130" y="246" width="170" height="66" rx="10"/>
+      <rect x="330" y="90" width="170" height="66" rx="10" stroke="#FF5A4F" stroke-width="3"/><rect x="330" y="168" width="170" height="66" rx="10"/>
+      <rect x="530" y="90" width="150" height="66" rx="10"/><rect x="530" y="168" width="150" height="66" rx="10"/><rect x="530" y="246" width="150" height="66" rx="10"/>
+    </g>
+    <g fill="#fff" opacity=".85"><rect x="145" y="108" width="110" height="9" rx="4"/><rect x="145" y="186" width="80" height="9" rx="4"/><rect x="145" y="264" width="120" height="9" rx="4"/><rect x="345" y="108" width="120" height="9" rx="4"/><rect x="345" y="186" width="90" height="9" rx="4"/><rect x="545" y="108" width="90" height="9" rx="4"/><rect x="545" y="186" width="110" height="9" rx="4"/><rect x="545" y="264" width="70" height="9" rx="4"/></g>
+    <g><circle cx="275" cy="137" r="11" fill="#3BD98A"/><circle cx="475" cy="137" r="11" fill="#FFD84D"/><circle cx="475" cy="215" r="11" fill="#5AA9FF"/><circle cx="655" cy="137" r="11" fill="#FF5A4F"/></g>
+    <rect x="30" y="300" width="190" height="300" rx="30" fill="#101016" stroke="#2a2a36" stroke-width="8"/>
+    <rect x="54" y="340" width="142" height="80" rx="10" fill="#1d1d29" stroke="#FFD84D" stroke-width="3"/>
+    <rect x="54" y="432" width="66" height="60" rx="10" fill="#1d1d29" stroke="#34344a" stroke-width="3"/><rect x="130" y="432" width="66" height="60" rx="10" fill="#1d1d29" stroke="#34344a" stroke-width="3"/>
+    <rect x="54" y="530" width="142" height="40" rx="10" fill="#FF5A4F"/>
+    <g transform="translate(470 470)"><circle cx="0" cy="0" r="46" fill="#FFD84D"/><circle cx="80" cy="20" r="40" fill="#3BD98A"/><circle cx="150" cy="-10" r="44" fill="#5AA9FF"/><circle cx="60" cy="95" r="38" fill="#FF5A4F"/></g>
+  </svg>
+  <div class="in">
+    <p class="kick">COURS · UX DESIGN &amp; GESTION DE PROJET</p>
+    <h1>Piloter un projet UX</h1>
+    <p class="lead" style="color:var(--sous);max-width:820px">Planifier, embarquer une équipe, convaincre à l'oral.</p>
+    <div><button class="btn intro-btn" id="intro-btn">♪ Lancer la musique d'ouverture</button></div>
+  </div>
+</section>
+
+<!-- AVANT DE COMMENCER -->
+<section class="slide" data-p="Ouverture" data-t="Avant de commencer : on teste">
+  <div class="in"><div class="duo">
+    <div class="gauche">
+      <p class="kick">Avant de commencer <span class="tag j">Interaction</span></p>
+      <h2 class="moyen">Ce cours se vit, il ne se regarde pas.</h2>
+      <p class="lead" style="font-size:27px">Tout au long du cours, vous votez, répondez, réagissez. Premier test : envoyez une réaction. Elle s'affiche sur l'écran.</p>
+      <div class="ecran" style="min-height:200px"><span class="lbl">ÉCRAN DE LA SALLE</span>
+        <div class="compteurs" id="cpt-reac"></div>
+        <div class="qrin"><div class="qrbox qr-auto"></div><p><b>Scannez avec votre téléphone.</b><br>Il suit la présentation : votes, questions et quiz s'affichent tout seuls.</p></div>
+      </div>
+    </div>
+    <div class="tel"><div class="app"><span>9:41</span><span>Live · cours UX</span></div>
+      <p class="q">Comment vous sentez-vous aujourd'hui ?</p>
+      <div class="reac" id="btn-reac"></div>
+      <p class="pied">Touchez autant que vous voulez</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- PROGRAMME -->
+<section class="slide" data-p="Ouverture" data-t="Le programme">
+  <div class="in">
+    <p class="kick">Le programme</p>
+    <h2>Quatre temps, une mission</h2>
+    <div class="grille" style="--c:4">
+      <div class="carte pas"><span class="n">PARTIE 1</span><h3>Piloter le projet</h3><p>Cadrer, choisir une méthode, planifier, estimer, gérer les risques.</p></div>
+      <div class="carte pas"><span class="n">PARTIE 2</span><h3>L'humain dans le projet</h3><p>Leadership, management, recrutement, feedback et conflits.</p></div>
+      <div class="carte pas"><span class="n">PARTIE 3</span><h3>Convaincre à l'oral</h3><p>Raconter son projet, tenir la salle, répondre au jury.</p></div>
+      <div class="carte pas j"><span class="n" style="color:var(--sous)">PARTIE 4</span><h3>Votre mission</h3><p>Une agence UX, un appel d'offres tiré au sort, une contrainte surprise.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAP 1 -->
+<section class="slide chap" data-p="Partie 1 · Piloter le projet" data-t="Partie 1 · Piloter le projet" data-ch="1">
+  <span class="gros">1</span>
+  <div class="in"><p class="kick">Partie 1</p><h2>Piloter le projet</h2><p class="lead">Un bon design ne suffit pas : encore faut-il le livrer, à temps, dans le budget, avec une équipe qui tient.</p></div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="À l'oral : votre dernier projet de groupe">
+  <div class="in">
+    <p class="kick">À l'oral <span class="tag">À vous</span></p>
+    <p class="question">Votre dernier projet de groupe : qu'est-ce qui a coincé ?</p>
+    <p class="question petit pas">Et ce qui a coincé, c'était le design… ou l'organisation ?</p>
+    <div class="reponse pas"><b>À retenir</b><span>Les projets échouent rarement à cause d'une maquette. Ils échouent parce que personne ne sait qui fait quoi, pour quand, ni ce qui compte vraiment.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Un projet, c'est quoi ?">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2>Un projet, c'est quoi ?</h2>
+    <p class="def">Un effort <mark>limité dans le temps</mark>, avec des <mark>ressources limitées</mark>, pour produire <mark>un résultat unique</mark> : une appli, un parcours, un service.</p>
+    <div class="grille pas" style="--c:3">
+      <div class="carte"><span class="n">LE PÉRIMÈTRE</span><h3>Quoi ?</h3><p>Ce qu'on livre, et surtout ce qu'on ne livre pas.</p></div>
+      <div class="carte"><span class="n">LE DÉLAI</span><h3>Quand ?</h3><p>La date de rendu et les étapes intermédiaires (les jalons).</p></div>
+      <div class="carte"><span class="n">LE COÛT</span><h3>Combien ?</h3><p>Le budget, qui dépend surtout du temps passé par l'équipe.</p></div>
+    </div>
+    <p class="note pas">Le triangle du projet : si l'un bouge, les deux autres bougent aussi. Plus de fonctions dans le même délai ? Il faudra plus de monde, donc plus de budget, ou baisser la qualité.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Le cycle d'un projet UX">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2 class="moyen">Les six étapes d'un projet UX</h2>
+    <div class="frise">
+      <div class="pas"><span class="h">01</span><h3>Le cadrage</h3><p>Objectif, cible, périmètre, budget. On l'écrit, on le fait valider.</p></div>
+      <div class="pas"><span class="h">02</span><h3>La recherche</h3><p>Entretiens, observation, benchmark. On comprend avant de dessiner.</p></div>
+      <div class="pas"><span class="h">03</span><h3>L'idéation</h3><p>Personas, parcours, ateliers. Beaucoup d'idées, puis un choix.</p></div>
+      <div class="pas"><span class="h">04</span><h3>Le prototype</h3><p>Wireframes, puis maquettes cliquables.</p></div>
+      <div class="pas"><span class="h">05</span><h3>Les tests</h3><p>Cinq utilisateurs suffisent pour voir les gros problèmes.</p></div>
+      <div class="pas"><span class="h">06</span><h3>La livraison</h3><p>Specs, design system, suivi du dev. Et on mesure.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le piège</b><span>Couper la recherche et les tests « pour gagner du temps ». C'est là qu'on évite de construire la mauvaise chose.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Trois façons de piloter">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2>Trois façons de piloter</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte pas j"><span class="n">01</span><h3>Le cycle en V</h3><p>Tout est défini au départ, puis on enchaîne les étapes, une seule fois. Rassurant, mais rigide.</p><p class="ex">Quand : besoin très clair, peu de changements, contraintes réglementaires.</p></div>
+      <div class="carte pas r"><span class="n">02</span><h3>L'agile (Scrum)</h3><p>Le projet avance par sprints de 1 à 3 semaines. À chaque fin de sprint, on montre, on corrige, on repriorise.</p><p class="ex">Quand : besoin flou, client disponible, produit qui évolue.</p></div>
+      <div class="carte pas v"><span class="n">03</span><h3>Le design sprint</h3><p>Cinq jours pour passer d'une question à un prototype testé par de vrais utilisateurs.</p><p class="ex">Quand : une grosse question à trancher vite, avant d'investir.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Vote : quelle méthode ?">
+  <div class="in">
+    <p class="kick">Vote <span class="tag j">Interaction</span></p>
+    <p class="question petit">Votre client veut voir quelque chose de concret toutes les deux semaines, et il n'est pas encore sûr de ce qu'il veut. Quelle méthode ?</p>
+    <div class="vote" data-ok="B">
+      <div class="opts">
+        <button class="opt" data-k="A"><b>A</b><span>Le cycle en V : on fige tout d'abord</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="B"><b>B</b><span>L'agile, avec des sprints de deux semaines</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="C"><b>C</b><span>Pas de méthode, on s'adapte au jour le jour</span><em>0 %</em><i></i></button>
+      </div>
+      <div class="ctl" style="margin-top:16px"><button class="btn simu">Simuler la salle</button><button class="btn v rev">Révéler la réponse</button><span class="nb">0 vote</span></div>
+      <div class="reponse cache" style="margin-top:16px"><b>Réponse</b><span>B. Un besoin flou et un client qui veut voir avancer : c'est exactement ce pour quoi l'agile existe. Et « pas de méthode », c'est déjà une méthode : la pire.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="La boîte à outils du chef de projet">
+  <div class="in">
+    <p class="kick">La boîte à outils</p>
+    <h2 class="moyen">Six outils du chef de projet</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><span class="n">CADRER</span><h3>La note de cadrage</h3><p>Une page : objectif, cible, périmètre, délai, budget, critères de réussite.</p><p class="ex">Signée par le client avant de commencer.</p></div>
+      <div class="carte mini pas"><span class="n">PLANIFIER</span><h3>Le rétroplanning</h3><p>On part de la date de rendu et on remonte, étape par étape.</p><p class="ex">Outils : un Gantt, ou un simple tableau.</p></div>
+      <div class="carte mini pas"><span class="n">SUIVRE</span><h3>Le kanban</h3><p>Trois colonnes : à faire, en cours, fait. Tout le monde voit où on en est.</p><p class="ex">Outils : Trello, Notion, Jira, un mur et des post-it.</p></div>
+      <div class="carte mini pas"><span class="n">RÉPARTIR</span><h3>La matrice RACI</h3><p>Pour chaque tâche : qui fait, qui décide, qui est consulté, qui est informé.</p><p class="ex">On la détaille juste après.</p></div>
+      <div class="carte mini pas"><span class="n">ANTICIPER</span><h3>Le registre des risques</h3><p>Ce qui peut mal tourner, sa probabilité, et le plan B prévu.</p></div>
+      <div class="carte mini pas"><span class="n">TRACER</span><h3>Le compte rendu</h3><p>Après chaque réunion : décisions, actions, qui, pour quand. Cinq lignes suffisent.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="La matrice RACI">
+  <div class="in">
+    <p class="kick">Exemple <span class="tag v">Tâche : les maquettes finales</span></p>
+    <h2 class="moyen">La matrice RACI : qui fait quoi, vraiment ?</h2>
+    <div class="raci">
+      <div class="pas"><span class="l">R</span><h3>Réalise</h3><p>Fait le travail. Il peut y en avoir plusieurs.</p><span class="qui">Le ou la UI designer</span></div>
+      <div class="pas"><span class="l">A</span><h3>Approuve</h3><p>Valide et rend des comptes. Toujours une seule personne.</p><span class="qui">Le chef de projet</span></div>
+      <div class="pas"><span class="l">C</span><h3>Consulté</h3><p>Donne son avis avant la décision.</p><span class="qui">UX researcher, développeur</span></div>
+      <div class="pas"><span class="l">I</span><h3>Informé</h3><p>Est prévenu une fois que c'est fait.</p><span class="qui">Le client, en revue de sprint</span></div>
+    </div>
+    <div class="reponse pas"><b>La règle</b><span>Un seul A par tâche. Deux personnes qui « valident », c'est personne qui décide.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Sondage : le plus gros risque">
+  <div class="in"><div class="duo">
+    <div class="gauche">
+      <p class="kick">Sondage live <span class="tag j">À tester</span></p>
+      <div class="ecran"><span class="lbl">ÉCRAN DE LA SALLE · Votre expérience</span>
+        <p style="font-size:28px;font-weight:800;margin:8px 0 22px">Le plus gros risque d'un projet UX en groupe ?</p>
+        <div class="barres" id="sondage"></div>
+        <p class="ctl" style="margin-top:18px"><span id="sondage-nb">0 vote</span></p>
+      </div>
+      <div class="ctl"><button class="btn" id="sondage-simu">Simuler la salle</button></div>
+      <p class="astuce"><b>ET ALORS</b><span>Le risque le plus voté devient le premier de votre registre des risques, avec son plan B.</span></p>
+    </div>
+    <div class="tel"><div class="app"><span>9:41</span><span>Live · cours UX</span></div>
+      <p class="q">Le plus gros risque d'un projet UX en groupe ?</p>
+      <div id="sondage-tel" style="display:flex;flex-direction:column;gap:10px"></div>
+      <p class="merci" id="sondage-merci"></p>
+      <p class="pied">Un vote par personne</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="À vous de calculer : charge et budget">
+  <div class="in">
+    <p class="kick">À vous <span class="tag">Calcul</span></p>
+    <p class="question petit">Une agence de 4 personnes, 5 semaines de projet, chacun y passe 2 jours par semaine. Le client paie 350 € par jour de travail. Combien de jours, et quel budget ?</p>
+    <div class="grille pas" style="--c:2">
+      <div class="carte v"><span class="n">LA CHARGE</span><h3 style="font-size:64px">40 jours</h3><p>4 personnes × 5 semaines × 2 jours = 40 jours-personne</p></div>
+      <div class="carte v"><span class="n">LE BUDGET</span><h3 style="font-size:64px">14 000 €</h3><p>40 jours × 350 € (le taux journalier)</p></div>
+    </div>
+    <div class="reponse pas"><b>Et la marge ?</b><span>Ajoutez toujours 15 à 20 % pour l'imprévu : un test à refaire, un retour client tardif. Votre devis, c'est plutôt 16 000 à 17 000 €.</span></div>
+    <p class="note pas">Le détail des coûts (salaires, charges, devis) est vu dans le cours budget et RH. Ici, retenez le réflexe : le budget, c'est d'abord du temps.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Les rituels de l'équipe">
+  <div class="in">
+    <p class="kick">Organisation</p>
+    <h2 class="moyen">Les rituels qui font tenir une équipe</h2>
+    <div class="temps">
+      <div class="pas" style="--c:var(--sous)"><h3>Au lancement</h3><ul><li>Le kick-off avec le client</li><li>Les rôles et le RACI</li><li>Les règles de l'équipe : horaires, outils, délais de réponse</li></ul></div>
+      <div class="pas" style="--c:#fff"><h3>Chaque semaine</h3><ul><li>Un point de 15 minutes : fait, à faire, bloqué</li><li>Le kanban mis à jour</li><li>Une démo au client</li></ul></div>
+      <div class="pas" style="--c:#7DF0FF"><h3>À la fin</h3><ul><li>La rétro : on garde, on arrête, on essaie</li><li>Le bilan avec le client</li><li>Merci à l'équipe, nommément</li></ul></div>
+    </div>
+    <div class="reponse pas"><b>Le principe</b><span>Un rituel court et tenu vaut mieux qu'une grande réunion annulée une fois sur deux.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Vote : la demande de dernière minute">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <p class="question petit">À 10 jours du rendu, le client demande une nouvelle fonctionnalité « rapide à ajouter ». Que faites-vous ?</p>
+    <div class="vote" data-ok="B">
+      <div class="opts">
+        <button class="opt" data-k="A"><b>A</b><span>Vous dites oui, il faut garder le client content</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="B"><b>B</b><span>Vous chiffrez l'impact et proposez un choix : on l'ajoute et on retire autre chose, ou on décale</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="C"><b>C</b><span>Vous refusez : ce n'était pas dans le cahier des charges</span><em>0 %</em><i></i></button>
+      </div>
+      <div class="ctl" style="margin-top:16px"><button class="btn simu">Simuler la salle</button><button class="btn v rev">Révéler la réponse</button><span class="nb">0 vote</span></div>
+      <div class="reponse cache" style="margin-top:16px"><b>Réponse</b><span>B. C'est le triangle : le périmètre bouge, donc le délai ou le coût aussi. On ne dit ni oui ni non : on met le client devant un choix clair.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 1 · Piloter le projet" data-t="Cinq erreurs classiques">
+  <div class="in">
+    <p class="kick">Ce qu'on voit trop souvent</p>
+    <h2 class="moyen">Cinq erreurs classiques de pilotage</h2>
+    <div class="opts">
+      <div class="opt pas" style="cursor:default"><b>1</b><span>Commencer les maquettes avant d'avoir écrit l'objectif. On dessine vite, dans la mauvaise direction.</span></div>
+      <div class="opt pas" style="cursor:default"><b>2</b><span>Un planning sans marge. Le premier imprévu décale tout le reste.</span></div>
+      <div class="opt pas" style="cursor:default"><b>3</b><span>« On décide tous ensemble. » Résultat : personne ne tranche, et on rediscute tout chaque semaine.</span></div>
+      <div class="opt pas" style="cursor:default"><b>4</b><span>Montrer le travail au client seulement à la fin. Il découvre trop tard que ce n'est pas ce qu'il voulait.</span></div>
+      <div class="opt pas" style="cursor:default"><b>5</b><span>Laisser une personne tout porter sans rien dire. Elle s'épuise, ou elle lâche.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAP 2 -->
+<section class="slide chap" data-p="Partie 2 · L'humain" data-t="Partie 2 · L'humain dans le projet" data-ch="1">
+  <span class="gros">2</span>
+  <div class="in"><p class="kick">Partie 2</p><h2>L'humain dans le projet</h2><p class="lead">Leadership, management, recrutement : un projet, ce sont d'abord des gens qui travaillent ensemble.</p></div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="À l'oral : le meilleur chef que vous avez eu">
+  <div class="in">
+    <p class="kick">À l'oral <span class="tag">À vous</span></p>
+    <p class="question">Le meilleur ou la meilleure responsable que vous avez eu : en stage, au travail, au sport, dans une asso. Que faisait cette personne ?</p>
+    <p class="question petit pas">Et le pire : qu'est-ce qui ne marchait pas ?</p>
+    <div class="reponse pas"><b>À retenir</b><span>On se souvient rarement de ses compétences techniques. On se souvient de comment on se sentait dans son équipe.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Interaction : le nuage de mots">
+  <div class="in"><div class="duo">
+    <div class="gauche">
+      <p class="kick">Nuage de mots <span class="tag j">À tester</span></p>
+      <div class="ecran"><span class="lbl">ÉCRAN DE LA SALLE · « En un mot, un bon leader, c'est… »</span><div class="nuage" id="nuage"></div></div>
+      <div class="ctl"><button class="btn" id="nuage-simu">Simuler la salle</button></div>
+      <p class="astuce"><b>OBSERVEZ</b><span>Les mots qui ressortent parlent rarement d'autorité. Ils parlent d'écoute, de confiance, d'exemple.</span></p>
+    </div>
+    <div class="tel"><div class="app"><span>9:41</span><span>Live · cours UX</span></div>
+      <p class="q">En un mot, un bon leader, c'est…</p>
+      <input id="nuage-in" maxlength="20" placeholder="Votre mot" autocomplete="off">
+      <button class="envoi" id="nuage-ok">Envoyer</button>
+      <p class="merci" id="nuage-merci"></p>
+      <p class="pied">Un mot, sans espace</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Manager ou leader ?">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2>Manager ou leader ?</h2>
+    <div class="vs">
+      <div class="pas" style="border:3px solid rgba(255,255,255,.6)"><b>LE MANAGEMENT</b><p>Organiser le travail : fixer les objectifs, répartir, suivre, arbitrer. C'est un rôle, souvent donné par un titre.</p></div>
+      <div class="pas oui"><b>LE LEADERSHIP</b><p>Donner envie de suivre : une direction claire, de la confiance, l'exemple. Ça ne dépend d'aucun titre.</p></div>
+    </div>
+    <p class="def pas">Dans une agence de quatre étudiants, il n'y a pas de chef officiel. <mark>Le leadership, chacun peut le prendre</mark>, sur son sujet.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Quatre styles de management">
+  <div class="in">
+    <p class="kick">Théorie <span class="tag v">Le management situationnel</span></p>
+    <h2 class="moyen">Un bon manager change de style selon la personne</h2>
+    <div class="grille" style="--c:4">
+      <div class="carte pas j"><span class="n">DIRIGER</span><h3>Débutant motivé</h3><p>Il veut bien faire mais ne sait pas encore comment.</p><p class="ex">Consignes précises, exemples, points fréquents.</p></div>
+      <div class="carte pas"><span class="n">ENTRAÎNER</span><h3>Débutant découragé</h3><p>Il a commencé, ça bloque, il doute.</p><p class="ex">Expliquer le pourquoi, encourager, rester proche.</p></div>
+      <div class="carte pas"><span class="n">SOUTENIR</span><h3>Compétent qui hésite</h3><p>Il sait faire, mais manque de confiance.</p><p class="ex">L'écouter, le faire décider, le valoriser.</p></div>
+      <div class="carte pas v"><span class="n">DÉLÉGUER</span><h3>Autonome et motivé</h3><p>Il maîtrise et il a envie.</p><p class="ex">Fixer le résultat attendu, puis le laisser faire.</p></div>
+    </div>
+    <p class="note pas">Modèle de Hersey et Blanchard. L'erreur la plus courante : déléguer à un débutant (il se noie) ou diriger un expert (il s'agace).</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Vote : quel style ?">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <p class="question petit">Lina rejoint l'agence. Très motivée, elle n'a jamais mené de test utilisateur. Vous lui confiez les tests. Quel style adoptez-vous ?</p>
+    <div class="vote" data-ok="B">
+      <div class="opts">
+        <button class="opt" data-k="A"><b>A</b><span>Déléguer : elle est motivée, laissez-la faire</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="B"><b>B</b><span>Diriger : un protocole clair, un premier test fait ensemble, un point après chaque séance</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="C"><b>C</b><span>Soutenir : lui demander comment elle compte s'y prendre</span><em>0 %</em><i></i></button>
+      </div>
+      <div class="ctl" style="margin-top:16px"><button class="btn simu">Simuler la salle</button><button class="btn v rev">Révéler la réponse</button><span class="nb">0 vote</span></div>
+      <div class="reponse cache" style="margin-top:16px"><b>Réponse</b><span>B. L'envie est là, la compétence pas encore. Diriger, ce n'est pas commander : c'est lui donner un cadre pour réussir vite. Dans trois semaines, vous pourrez déléguer.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Les rôles d'une équipe UX">
+  <div class="in">
+    <p class="kick">L'équipe</p>
+    <h2 class="moyen">Les rôles d'une équipe UX</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><span class="n">PILOTE</span><h3>Chef de projet / Product owner</h3><p>Tient le planning, priorise, fait le lien avec le client.</p></div>
+      <div class="carte mini pas"><span class="n">COMPRENDRE</span><h3>UX researcher</h3><p>Mène les entretiens et les tests, fait parler les utilisateurs.</p></div>
+      <div class="carte mini pas"><span class="n">CONCEVOIR</span><h3>UX / UI designer</h3><p>Parcours, wireframes, maquettes, design system.</p></div>
+      <div class="carte mini pas"><span class="n">ÉCRIRE</span><h3>UX writer</h3><p>Les mots de l'interface : boutons, messages d'erreur, onboarding.</p></div>
+      <div class="carte mini pas"><span class="n">CONSTRUIRE</span><h3>Développeur front</h3><p>Dit ce qui est faisable, et à quel prix.</p></div>
+      <div class="carte mini j pas"><span class="n">PRÉSENTER</span><h3>Responsable du pitch</h3><p>Construit l'histoire et l'oral. Dans votre agence, ce rôle compte.</p></div>
+    </div>
+    <p class="note pas">Dans une petite équipe, chacun porte deux casquettes. L'important : que chaque rôle ait un nom à côté.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Recruter : les six étapes">
+  <div class="in">
+    <p class="kick">Recruter</p>
+    <h2 class="moyen">Recruter un profil UX, en six étapes</h2>
+    <div class="frise">
+      <div class="pas"><span class="h">01</span><h3>Le besoin</h3><p>Quelle compétence manque vraiment à l'équipe ?</p></div>
+      <div class="pas"><span class="h">02</span><h3>La fiche de poste</h3><p>Missions, compétences clés, ce qu'on offre. Claire et honnête.</p></div>
+      <div class="pas"><span class="h">03</span><h3>Le sourcing</h3><p>LinkedIn, Welcome to the Jungle, Malt, écoles, cooptation.</p></div>
+      <div class="pas"><span class="h">04</span><h3>Le tri</h3><p>Le portfolio d'abord : la démarche, pas que les jolies images.</p></div>
+      <div class="pas"><span class="h">05</span><h3>L'entretien</h3><p>Questions sur des situations vécues, et un petit exercice.</p></div>
+      <div class="pas"><span class="h">06</span><h3>L'intégration</h3><p>Le premier jour, la première semaine, un référent.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le réflexe</b><span>On recrute pour un besoin de l'équipe, pas pour un CV impressionnant. Et le recrutement n'est fini qu'après une intégration réussie.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="L'entretien : la méthode STAR">
+  <div class="in">
+    <p class="kick">L'entretien <span class="tag v">La méthode STAR</span></p>
+    <h2 class="moyen">Faire raconter une situation vécue, pas une théorie</h2>
+    <p class="lead" style="font-size:26px;color:var(--sous)">« Racontez-moi une fois où un test utilisateur a remis en cause votre design. »</p>
+    <div class="raci">
+      <div class="pas"><span class="l">S</span><h3>Situation</h3><p>Quel projet, quel contexte ?</p></div>
+      <div class="pas"><span class="l">T</span><h3>Tâche</h3><p>Quel était son rôle, à lui ou à elle ?</p></div>
+      <div class="pas"><span class="l">A</span><h3>Action</h3><p>Qu'a-t-il fait, concrètement ? « Je », pas « on ».</p></div>
+      <div class="pas"><span class="l">R</span><h3>Résultat</h3><p>Qu'est-ce que ça a changé ? Qu'en a-t-il appris ?</p></div>
+    </div>
+    <p class="note pas">Une grille d'évaluation, les mêmes questions pour tous les candidats, et au moins deux personnes pour décider : c'est plus juste, et ça limite les biais.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Vote : recruter un designer">
+  <div class="in">
+    <p class="kick">Vote <span class="tag j">Interaction</span></p>
+    <p class="question petit">Vous recrutez un UX designer. Quel est le meilleur indicateur ?</p>
+    <div class="vote" data-ok="B">
+      <div class="opts">
+        <button class="opt" data-k="A"><b>A</b><span>Le portfolio le plus beau visuellement</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="B"><b>B</b><span>La façon dont il raconte sa démarche sur un projet : problème, recherche, choix, résultat</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="C"><b>C</b><span>Le nombre de logiciels qu'il maîtrise</span><em>0 %</em><i></i></button>
+      </div>
+      <div class="ctl" style="margin-top:16px"><button class="btn simu">Simuler la salle</button><button class="btn v rev">Révéler la réponse</button><span class="nb">0 vote</span></div>
+      <div class="reponse cache" style="margin-top:16px"><b>Réponse</b><span>B. Un logiciel s'apprend en quelques semaines, une belle image peut cacher un mauvais parcours. La démarche, elle, montre comment la personne pense.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Le feedback qui aide">
+  <div class="in">
+    <p class="kick">Communiquer <span class="tag v">Situation, comportement, impact</span></p>
+    <h2 class="moyen">Le feedback qui aide, au lieu de blesser</h2>
+    <div class="vs">
+      <div class="non pas"><b>CE QU'ON DIT SOUVENT</b><p>« Tes maquettes, c'est pas ouf. Et t'es jamais à l'heure. »</p></div>
+      <div class="oui pas"><b>CE QUI AIDE</b><p>« Mardi, en revue client (situation), les maquettes sont arrivées sans les écrans d'erreur (comportement). Le client a douté de notre sérieux (impact). On regarde ensemble comment les intégrer ? »</p></div>
+    </div>
+    <div class="grille pas" style="--c:3">
+      <div class="carte mini"><h3>Des faits</h3><p>Ce qu'on a vu, pas un jugement sur la personne.</p></div>
+      <div class="carte mini"><h3>Vite et en privé</h3><p>Le jour même, en tête-à-tête. Les félicitations, elles, peuvent se dire devant tout le monde.</p></div>
+      <div class="carte mini"><h3>Une suite</h3><p>Finir par une question ou une proposition, pas par un verdict.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Gérer un conflit">
+  <div class="in">
+    <p class="kick">Gérer un conflit</p>
+    <h2 class="moyen">Cinq étapes pour désamorcer un conflit</h2>
+    <div class="opts">
+      <div class="opt pas" style="cursor:default"><b>1</b><span>Ne pas laisser traîner : un malaise de deux jours se règle, un malaise de deux semaines explose.</span></div>
+      <div class="opt pas" style="cursor:default"><b>2</b><span>Écouter chaque personne séparément, sans juger. Reformuler : « Si je comprends bien… »</span></div>
+      <div class="opt pas" style="cursor:default"><b>3</b><span>Séparer les faits des ressentis. « Tu ne fais rien » est un ressenti ; « deux tâches en retard » est un fait.</span></div>
+      <div class="opt pas" style="cursor:default"><b>4</b><span>Chercher le besoin derrière la position : reconnaissance, clarté, temps, autonomie.</span></div>
+      <div class="opt pas" style="cursor:default"><b>5</b><span>Se mettre d'accord sur une action concrète, et refaire un point une semaine après.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Vote : le membre qui décroche">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <p class="question petit">Hugo, membre de votre agence, ne rend plus rien depuis deux semaines et répond à peine aux messages. Que faites-vous ?</p>
+    <div class="vote" data-ok="C">
+      <div class="opts">
+        <button class="opt" data-k="A"><b>A</b><span>Vous faites son travail à sa place pour ne pas prendre de retard</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="B"><b>B</b><span>Vous prévenez directement le formateur</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="C"><b>C</b><span>Vous lui parlez en tête-à-tête, faits à l'appui, pour comprendre ce qui se passe et trouver une solution</span><em>0 %</em><i></i></button>
+      </div>
+      <div class="ctl" style="margin-top:16px"><button class="btn simu">Simuler la salle</button><button class="btn v rev">Révéler la réponse</button><span class="nb">0 vote</span></div>
+      <div class="reponse cache" style="margin-top:16px"><b>Réponse</b><span>C. Il y a peut-être une raison : une tâche floue, une difficulté perso, un rôle qui ne lui va pas. Si rien ne bouge après cette discussion, alors on prévient le formateur.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Ce qui motive une équipe">
+  <div class="in">
+    <p class="kick">La motivation</p>
+    <h2 class="moyen">Ce qui motive vraiment une équipe</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte pas j"><span class="n">L'AUTONOMIE</span><h3>Choisir comment</h3><p>Donner l'objectif, laisser le chemin. Personne n'aime qu'on lui tienne le crayon.</p></div>
+      <div class="carte pas"><span class="n">LA PROGRESSION</span><h3>Devenir meilleur</h3><p>Confier une tâche un peu au-dessus du niveau actuel, avec du soutien.</p></div>
+      <div class="carte pas v"><span class="n">LE SENS</span><h3>Savoir pourquoi</h3><p>Montrer l'utilisateur réel derrière la maquette. Faire écouter un entretien à toute l'équipe.</p></div>
+    </div>
+    <div class="reponse pas"><b>Et aussi</b><span>La reconnaissance. Un « merci, ton test a changé notre parcours » dit devant le client vaut plus qu'un long discours.</span></div>
+    <p class="note pas">Ces trois leviers viennent du livre « La vérité sur ce qui nous motive » de Daniel Pink.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Interaction : les questions votées">
+  <div class="in"><div class="duo">
+    <div class="gauche">
+      <p class="kick">Questions votées <span class="tag j">À tester</span></p>
+      <div class="ecran"><span class="lbl">ÉCRAN DE LA SALLE · Les plus votées en haut</span><div class="qa" id="qa"></div></div>
+      <div class="ctl"><button class="btn" id="qa-simu">Simuler la salle</button></div>
+      <p class="astuce"><b>LE PRINCIPE</b><span>Vos questions sur le travail en équipe. On répond aux plus votées avant de passer à l'oral.</span></p>
+    </div>
+    <div class="tel"><div class="app"><span>9:41</span><span>Live · cours UX</span></div>
+      <p class="q">Votre question sur le travail en équipe</p>
+      <input id="qa-in" maxlength="90" placeholder="Votre question" autocomplete="off">
+      <button class="envoi" id="qa-ok">Envoyer</button>
+      <p class="merci" id="qa-merci"></p>
+      <p class="pied">Touchez ▲ pour voter pour une question</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-p="Partie 2 · L'humain" data-t="Interaction : le mur des galères">
+  <div class="in"><div class="duo">
+    <div class="gauche">
+      <p class="kick">Le mur des galères <span class="tag j">À tester sur vos téléphones</span></p>
+      <p class="lead" style="font-size:24px">Une galère d'équipe que vous avez vécue, et ce que vous en avez appris. Votre phrase s'affiche ici.</p>
+      <div class="ecran"><span class="lbl">ÉCRAN DE LA SALLE · #ProjetUX</span><div class="mur" id="mur"></div></div>
+      <p class="astuce"><b>LA RÈGLE</b><span>On parle de situations, jamais de personnes nommées.</span></p>
+    </div>
+    <div class="tel"><div class="app"><span>9:41</span><span>Live · cours UX</span></div>
+      <p class="q">Une galère d'équipe, et ce que vous en avez appris ?</p>
+      <input id="mur-nom" maxlength="20" placeholder="Votre prénom" autocomplete="off">
+      <input id="mur-in" maxlength="110" placeholder="Ex. : On a tout fait la veille. Plus jamais sans planning." autocomplete="off">
+      <button class="envoi" id="mur-ok">Publier</button>
+      <p class="merci" id="mur-merci"></p>
+      <p class="pied">Validé par le formateur avant affichage</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- CHAP 3 -->
+<section class="slide chap" data-p="Partie 3 · L'oral" data-t="Partie 3 · Convaincre à l'oral" data-ch="1">
+  <span class="gros">3</span>
+  <div class="in"><p class="kick">Partie 3</p><h2>Convaincre à l'oral</h2><p class="lead">Le meilleur projet du monde, mal présenté, perd contre un projet moyen bien raconté.</p></div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="À l'oral : une présentation qui vous a marqué">
+  <div class="in">
+    <p class="kick">À l'oral <span class="tag">À vous</span></p>
+    <p class="question">Une présentation qui vous a marqué : une conférence, un cours, une vidéo. Pourquoi celle-là ?</p>
+    <p class="question petit pas">Et une qui vous a endormi : qu'est-ce qui clochait ?</p>
+    <div class="reponse pas"><b>À retenir</b><span>On retient une histoire, une émotion, une démonstration. Presque jamais une liste à puces.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Avant, pendant, après">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2>Un oral, trois temps</h2>
+    <div class="temps">
+      <div class="pas" style="--c:var(--sous)"><h3>Avant</h3><ul><li>Qui est le jury, qu'attend-il ?</li><li>Le message clé, en une phrase</li><li>Trois répétitions en entier, chrono en main</li></ul></div>
+      <div class="pas" style="--c:#fff"><h3>Pendant</h3><ul><li>Une accroche dans les 30 premières secondes</li><li>Le regard, la voix, les silences</li><li>La démo du prototype, en vrai</li></ul></div>
+      <div class="pas" style="--c:#7DF0FF"><h3>Après</h3><ul><li>Les questions : la partie la plus regardée</li><li>Une conclusion qui rappelle le message clé</li><li>Un support envoyé au jury</li></ul></div>
+    </div>
+    <div class="reponse pas"><b>Le test</b><span>Si le jury ne retient qu'une phrase, laquelle voulez-vous que ce soit ? Écrivez-la avant de faire la première slide.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="La structure d'une soutenance">
+  <div class="in">
+    <p class="kick">Raconter</p>
+    <h2 class="moyen">La structure d'une soutenance de projet UX</h2>
+    <div class="frise">
+      <div class="pas"><span class="h">1 min</span><h3>L'accroche</h3><p>Une personne, une scène, un chiffre frappant.</p></div>
+      <div class="pas"><span class="h">2 min</span><h3>Le problème</h3><p>Ce qui ne va pas aujourd'hui, et pour qui.</p></div>
+      <div class="pas"><span class="h">3 min</span><h3>L'utilisateur</h3><p>Ce que la recherche a révélé. Une citation d'entretien.</p></div>
+      <div class="pas"><span class="h">5 min</span><h3>La solution</h3><p>Le parcours, en démo, avec le prototype.</p></div>
+      <div class="pas"><span class="h">2 min</span><h3>Les preuves</h3><p>Ce que les tests ont montré, ce que vous avez corrigé.</p></div>
+      <div class="pas"><span class="h">2 min</span><h3>Le projet</h3><p>Équipe, planning, budget. Puis la phrase de fin.</p></div>
+    </div>
+    <p class="note pas">15 minutes au total. La partie « projet » arrive à la fin, mais c'est elle qui rassure le client : vous savez livrer.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Des slides qui aident">
+  <div class="in">
+    <p class="kick">Le support</p>
+    <h2 class="moyen">Des slides qui aident, au lieu de vous remplacer</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><h3>Une idée par slide</h3><p>Si vous dites « et aussi », c'est une autre slide.</p></div>
+      <div class="carte mini pas"><h3>Des titres qui affirment</h3><p>Pas « Les tests » mais « 4 testeurs sur 5 ont raté le paiement ».</p></div>
+      <div class="carte mini pas"><h3>Peu de texte</h3><p>Le jury lit ou il écoute. Jamais les deux.</p></div>
+      <div class="carte mini pas"><h3>Montrer l'utilisateur</h3><p>Une photo de test, une vraie citation, une vidéo de 20 secondes.</p></div>
+      <div class="carte mini pas"><h3>La maquette en grand</h3><p>Plein écran, et lisible du fond de la salle.</p></div>
+      <div class="carte mini pas"><h3>Un plan B</h3><p>Le prototype plante ? Des captures prêtes juste après la slide de démo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Le corps et la voix">
+  <div class="in">
+    <p class="kick">Le corps et la voix</p>
+    <h2 class="moyen">Ce que le jury voit avant ce qu'il entend</h2>
+    <div class="grille" style="--c:5">
+      <div class="carte mini pas"><span class="n">ANCRAGE</span><h3>Les pieds</h3><p>Bien posés, à largeur d'épaules. On arrête de se balancer.</p></div>
+      <div class="carte mini pas"><span class="n">REGARD</span><h3>Les yeux</h3><p>Une phrase, une personne. Puis une autre. Pas l'écran.</p></div>
+      <div class="carte mini pas"><span class="n">VOIX</span><h3>Le volume</h3><p>Pour le dernier rang. Plus lent que vous ne le pensez.</p></div>
+      <div class="carte mini pas"><span class="n">SILENCE</span><h3>Les pauses</h3><p>Deux secondes après une idée forte. Elles remplacent les « euh ».</p></div>
+      <div class="carte mini pas"><span class="n">MAINS</span><h3>Les gestes</h3><p>Ouverts, au-dessus de la taille. Pas dans les poches.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le trac</b><span>Il ne disparaît pas, il se gère : respirer lentement avant d'entrer, connaître sa première phrase par cœur, et se rappeler que le jury veut que vous réussissiez.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Répondre aux questions du jury">
+  <div class="in">
+    <p class="kick">Les questions</p>
+    <h2 class="moyen">Répondre au jury en quatre temps</h2>
+    <div class="grille" style="--c:4">
+      <div class="carte pas"><span class="n">1</span><h3>Écouter jusqu'au bout</h3><p>Ne pas couper, même si vous pensez avoir compris.</p></div>
+      <div class="carte pas"><span class="n">2</span><h3>Reformuler</h3><p>« Vous nous demandez si le budget tient avec la contrainte ? » Vous gagnez du temps.</p></div>
+      <div class="carte pas"><span class="n">3</span><h3>Répondre court</h3><p>La réponse d'abord, la justification ensuite. 30 secondes.</p></div>
+      <div class="carte pas"><span class="n">4</span><h3>Vérifier</h3><p>« Est-ce que ça répond à votre question ? »</p></div>
+    </div>
+    <p class="note pas">Préparez-vous : listez les dix questions que vous redoutez, et répétez les réponses. Décidez aussi qui répond à quoi.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Vote : la question piège">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <p class="question petit">Le jury vous pose une question dont vous ne connaissez pas la réponse. Que faites-vous ?</p>
+    <div class="vote" data-ok="B">
+      <div class="opts">
+        <button class="opt" data-k="A"><b>A</b><span>Vous improvisez une réponse avec assurance</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="B"><b>B</b><span>Vous le dites, vous donnez ce que vous savez, et vous proposez de revenir avec la réponse</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="C"><b>C</b><span>Vous passez vite la parole à quelqu'un d'autre de l'équipe</span><em>0 %</em><i></i></button>
+      </div>
+      <div class="ctl" style="margin-top:16px"><button class="btn simu">Simuler la salle</button><button class="btn v rev">Révéler la réponse</button><span class="nb">0 vote</span></div>
+      <div class="reponse cache" style="margin-top:16px"><b>Réponse</b><span>B. Un jury repère une invention en deux secondes, et il ne croit plus le reste. L'honnêteté, elle, rassure : c'est ce qu'on attend d'un prestataire.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Cinq erreurs à l'oral">
+  <div class="in">
+    <p class="kick">Ce qu'on voit trop souvent</p>
+    <h2 class="moyen">Cinq erreurs classiques à l'oral</h2>
+    <div class="opts">
+      <div class="opt pas" style="cursor:default"><b>1</b><span>Commencer par « Alors, bonjour, euh, donc nous on est l'agence… ». Les 30 premières secondes sont perdues.</span></div>
+      <div class="opt pas" style="cursor:default"><b>2</b><span>Lire ses slides, dos au jury.</span></div>
+      <div class="opt pas" style="cursor:default"><b>3</b><span>Raconter toute la chronologie du projet au lieu de ce qu'on a trouvé.</span></div>
+      <div class="opt pas" style="cursor:default"><b>4</b><span>Dépasser le temps. La fin, souvent la meilleure partie, saute.</span></div>
+      <div class="opt pas" style="cursor:default"><b>5</b><span>Les membres de l'équipe qui attendent leur tour en regardant leur téléphone. Le jury voit tout.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Exercice : votre projet en une minute">
+  <div class="in" style="align-items:center;text-align:center">
+    <p class="kick">Exercice · par deux</p>
+    <h2>Votre dernier projet en une minute</h2>
+    <div class="chrono" data-s="60">01:00</div>
+    <p class="lead">Une accroche, le problème, votre solution, une preuve. Votre binôme vous dit ce qu'il a retenu.</p>
+    <div class="ctl"><span>Touchez le chrono pour le lancer. Touchez-le à nouveau à la fin pour le remettre à zéro.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 3 · L'oral" data-t="Interaction : le quiz chronométré">
+  <div class="in"><div class="duo" style="grid-template-columns:minmax(0,1fr) 300px">
+    <div class="gauche">
+      <p class="kick">Le quiz <span class="tag j">À tester sur vos téléphones</span></p>
+      <div class="ecran" style="display:flex;flex-direction:column;gap:18px"><span class="lbl" id="qz-lbl">QUESTION 1 / 4</span>
+        <p class="qz-q" id="qz-q"></p>
+        <div class="qz-t"><i id="qz-t"></i></div>
+        <div class="qz-o" id="qz-o"></div>
+        <p class="note" id="qz-exp" style="min-height:26px"></p>
+      </div>
+      <div class="ctl"><button class="btn r" id="qz-go">Lancer le quiz</button><button class="btn" id="qz-next">Question suivante</button></div>
+    </div>
+    <div class="gauche">
+      <div class="ecran" style="min-height:0"><span class="lbl">CLASSEMENT</span><div class="clas" id="qz-clas"></div></div>
+      <p class="astuce"><b>LE BUT</b><span>Vérifier ce qu'on a retenu des trois parties, avant la mission.</span></p>
+    </div>
+  </div></div>
+</section>
+
+<!-- CAS RÉELS -->
+<section class="slide chap" data-p="Cas réels" data-t="Ils l'ont vécu : quatre cas réels" data-ch="1">
+  <span class="gros">★</span>
+  <div class="in"><p class="kick">Ils l'ont vécu</p><h2>Quatre cas réels</h2><p class="lead">Une start-up sauvée par la recherche terrain, un lancement raté, une enquête sur les équipes, une keynote répétée au millimètre.</p></div>
+</section>
+<section class="slide" data-p="Cas réels" data-t="Cas réel : Airbnb à New York">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#E0384F"><span class="fmt">Recherche terrain</span><b class="date">2009</b><h3>Airbnb</h3><p class="titre">Les fondateurs prennent l'avion</p><div class="big">× 2</div><p class="bl">le chiffre d'affaires hebdomadaire après le changement des photos (de 200 à 400 dollars)</p></div>
+    <div class="detail">
+      <p class="kick">Cas réel 1 / 4</p>
+      <h2 class="petit">Le problème n'était pas dans le code</h2>
+      <div class="bloc pas"><b>La situation</b><p>La jeune entreprise stagne à environ 200 dollars par semaine. En épluchant les annonces de New York avec leur investisseur Paul Graham, les fondateurs remarquent un point commun : les photos des logements sont mauvaises.</p></div>
+      <div class="bloc pas"><b>Ce qu'ils font</b><p>Une solution qui ne passe pas par le code : ils prennent l'avion, louent un appareil photo, vont chez les hôtes et photographient eux-mêmes les logements.</p></div>
+      <div class="reponse pas"><b>La leçon</b><span>Le temps passé avec les utilisateurs n'est pas du temps perdu : il doit avoir sa place dans le planning.</span></div>
+      <a class="video" href="https://www.youtube.com/results?search_query=Joe+Gebbia+Airbnb+New+York+photos+story" target="_blank" rel="noopener">▶ Chercher le récit sur YouTube</a>
+    </div>
+  </div></div>
+</section>
+<section class="slide" data-p="Cas réels" data-t="Cas réel : HealthCare.gov">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#1B1FA8"><span class="fmt">Pilotage</span><b class="date">Octobre 2013</b><h3>HealthCare.gov</h3><p class="titre">Le site de l'assurance santé américaine</p><div class="big">6</div><p class="bl">personnes ont réussi à s'inscrire le premier jour, selon les notes de la « war room » rendues publiques par le Congrès</p></div>
+    <div class="detail">
+      <p class="kick">Cas réel 2 / 4</p>
+      <h2 class="petit">Un lancement national qui s'effondre le jour J</h2>
+      <div class="bloc pas"><b>Ce qui s'est passé</b><p>De nombreux prestataires travaillent chacun sur leur morceau. Les tests de l'ensemble arrivent très tard, et le site ne tient pas la charge à l'ouverture. Le lendemain soir, on estime à 40 000 le nombre de personnes en salle d'attente virtuelle.</p></div>
+      <div class="bloc pas"><b>Le sauvetage</b><p>Une petite équipe resserrée reprend le projet : un responsable clair, un point quotidien, des priorités tranchées. Le site fonctionne correctement quelques semaines plus tard.</p></div>
+      <div class="reponse pas"><b>La leçon</b><span>Sans pilote unique ni tests de bout en bout, les bonnes équipes produisent quand même un échec.</span></div>
+      <a class="video" href="https://www.youtube.com/results?search_query=healthcare.gov+launch+failure+explained" target="_blank" rel="noopener">▶ Chercher des vidéos sur YouTube</a>
+    </div>
+  </div></div>
+</section>
+<section class="slide" data-p="Cas réels" data-t="Cas réel : Google, projet Aristote">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#0A8A8F"><span class="fmt">Management</span><b class="date">À partir de 2012</b><h3>Google</h3><p class="titre">Le projet Aristote</p><div class="big">180</div><p class="bl">équipes étudiées pendant deux ans (115 en ingénierie, 65 en vente), sur 250 critères</p></div>
+    <div class="detail">
+      <p class="kick">Cas réel 3 / 4</p>
+      <h2 class="petit">Ce n'est pas qui est dans l'équipe, c'est comment elle fonctionne</h2>
+      <div class="bloc pas"><b>La question</b><p>Google pensait que réunir les meilleurs profils suffisait. Ses chercheurs ont comparé des équipes très performantes et d'autres moins.</p></div>
+      <div class="bloc pas"><b>Le résultat</b><p>Le premier facteur : la sécurité psychologique. Dans les meilleures équipes, on ose poser une question, dire « je me suis trompé » ou proposer une idée bancale sans risque d'être jugé.</p></div>
+      <div class="reponse pas"><b>La leçon</b><span>Le rôle du manager, c'est d'abord de créer ce climat. Le talent suit.</span></div>
+      <a class="video" href="https://www.youtube.com/results?search_query=Google+Project+Aristotle+psychological+safety" target="_blank" rel="noopener">▶ Chercher des vidéos sur YouTube</a>
+    </div>
+  </div></div>
+</section>
+<section class="slide" data-p="Cas réels" data-t="Cas réel : la keynote de l'iPhone">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#14121c"><span class="fmt">L'oral</span><b class="date">9 janvier 2007</b><h3>Apple</h3><p class="titre">La présentation du premier iPhone</p><div class="big">1</div><p class="bl">message, annoncé comme trois appareils qui n'en font qu'un</p></div>
+    <div class="detail">
+      <p class="kick">Cas réel 4 / 4</p>
+      <h2 class="petit">Une démo qui a l'air facile, et un prototype qui plantait</h2>
+      <div class="bloc pas"><b>Le dispositif</b><p>Steve Jobs annonce « un iPod, un téléphone et un navigateur internet », répète la formule jusqu'à ce que la salle comprenne que c'est un seul appareil, puis fait la démonstration en direct.</p></div>
+      <div class="bloc pas"><b>Les coulisses</b><p>Le prototype plantait encore pendant les répétitions. Les ingénieurs ont trouvé à force d'essais un « chemin doré » : un ordre précis de gestes qui ne faisait pas planter le téléphone. Plusieurs iPhones de secours attendaient sur scène, et l'affichage du réseau était bloqué sur cinq barres.</p></div>
+      <div class="reponse pas"><b>La leçon</b><span>Un message simple, répété. Et une démo, ça se répète et ça se sécurise.</span></div>
+      <a class="video" href="https://www.youtube.com/results?search_query=Steve+Jobs+iPhone+2007+keynote" target="_blank" rel="noopener">▶ Voir la keynote sur YouTube</a>
+    </div>
+  </div></div>
+</section>
+<section class="slide" data-p="Cas réels" data-t="Vote : les cas réels">
+  <div class="in">
+    <p class="kick">Quiz <span class="tag j">Interaction</span></p>
+    <p class="question petit">D'après le projet Aristote de Google, quel est le premier facteur d'une équipe efficace ?</p>
+    <div class="vote" data-ok="B">
+      <div class="opts">
+        <button class="opt" data-k="A"><b>A</b><span>Réunir les meilleurs profils</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="B"><b>B</b><span>La sécurité psychologique : oser parler sans crainte</span><em>0 %</em><i></i></button>
+        <button class="opt" data-k="C"><b>C</b><span>Un manager très présent qui contrôle tout</span><em>0 %</em><i></i></button>
+      </div>
+      <div class="ctl" style="margin-top:16px"><button class="btn simu">Simuler la salle</button><button class="btn v rev">Révéler la réponse</button><span class="nb">0 vote</span></div>
+      <div class="reponse cache" style="margin-top:16px"><b>Réponse</b><span>B. Une équipe où l'on ose dire « je ne comprends pas » corrige ses erreurs tôt. Une équipe de stars qui se taisent les découvre le jour du rendu.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAP 4 -->
+<section class="slide chap" data-p="Partie 4 · Votre mission" data-t="Partie 4 · Votre mission" data-ch="1">
+  <span class="gros">4</span>
+  <div class="in"><p class="kick">Partie 4</p><h2>Votre mission</h2><p class="lead">Une agence UX, un appel d'offres tiré au sort, une contrainte surprise.</p></div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Le brief : un appel d'offres">
+  <div class="in">
+    <p class="kick">Le brief</p>
+    <h2 class="moyen">Un client lance un appel d'offres. Votre agence UX veut le gagner.</h2>
+    <p class="lead" style="font-size:26px;color:var(--sous)">Vous concevez le produit, vous montrez que vous savez le livrer, et vous défendez le tout à l'oral face au client.</p>
+    <p class="question petit pas">Qu'est-ce qu'un client regarde, dans une réponse à appel d'offres ?</p>
+    <div class="reponse pas"><b>Réponse</b><span>Une bonne idée, oui. Mais surtout la preuve que vous la livrerez : une équipe solide, un planning réaliste, un budget qui tient.</span></div>
+    <div class="grille pas" style="--c:5">
+      <div class="carte mini"><span class="n">VOUS</span><p>Une agence UX de 4 ou 5 personnes, avec un nom et des rôles.</p></div>
+      <div class="carte mini"><span class="n">LE CLIENT</span><p>Une marque tirée au sort, un produit à concevoir, une enveloppe et un délai.</p></div>
+      <div class="carte mini j"><span class="n">L'ÉQUIPE</span><p>Il vous manque un profil : vous devez le recruter, puis l'intégrer.</p></div>
+      <div class="carte mini v"><span class="n">LE BUDGET</span><p>Votre devis doit tenir dans l'enveloppe du client.</p></div>
+      <div class="carte mini r"><span class="n">LE JOUR J</span><p>Une soutenance de 15 minutes, comme devant un vrai client.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Le volet budget et RH">
+  <div class="in">
+    <p class="kick">Deux cours, un seul dossier</p>
+    <h2 class="moyen">Ce qui se travaille ici, et ce qui se travaille en cours de budget et RH</h2>
+    <div class="vs">
+      <div class="oui pas"><b>DANS CE COURS</b><p style="font-size:22px">Le pilotage : méthode, planning, RACI, risques.<br>Les relations humaines : rôles, management, gestion des conflits.<br>Le recrutement : fiche de poste, grille d'entretien, intégration.<br>La soutenance orale.</p></div>
+      <div class="pas" style="border:3px solid #fff;background:rgba(0,0,0,.32)"><b>EN COURS DE BUDGET ET RH</b><p style="font-size:22px">Le devis détaillé : taux journalier, charges, marge.<br>Le coût réel du recrutement et le type de contrat.<br>Le cadre légal : temps de travail, télétravail, stage.<br>Le suivi des dépenses.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le lien</b><span>Votre planning en jours-personne nourrit le devis. Votre fiche de poste nourrit le coût du recrutement. Les deux doivent se répondre dans le dossier.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Le calendrier du projet">
+  <div class="in">
+    <p class="kick">Le calendrier</p>
+    <h2 class="moyen">Un projet en quatre temps, jusqu'à la soutenance</h2>
+    <div class="frise" style="--f:4">
+      <div class="pas"><span class="h">Aujourd'hui</span><h3>Le lancement</h3><p>Formez l'agence, tirez votre client et votre contrainte, répartissez les rôles.</p><p style="color:var(--sous);margin-top:8px">À faire : la note de cadrage, en une page.</p></div>
+      <div class="pas"><span class="h">Séance 2</span><h3>Le pilotage</h3><p>Méthode, rétroplanning, RACI, registre des risques. Point d'étape avec le formateur.</p><p style="color:var(--sous);margin-top:8px">À faire : la fiche de poste du profil à recruter et 5 entretiens utilisateurs.</p></div>
+      <div class="pas"><span class="h">Séance 3</span><h3>La conception</h3><p>Parcours, prototype, test. Le devis, avec le cours budget et RH.</p><p style="color:var(--sous);margin-top:8px">À faire : répéter l'oral en entier, chrono en main.</p></div>
+      <div class="pas" style="outline:3px solid var(--sous)"><span class="h">Dernier cours</span><h3>La soutenance</h3><p>Chaque agence défend sa réponse devant le jury, qui joue le client.</p></div>
+    </div>
+    <p class="note pas">Entre les séances, l'agence avance seule : votre chef de projet tient le kanban à jour.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Douze clients, douze appels d'offres">
+  <div class="in">
+    <p class="kick">Le brief</p>
+    <h2 class="moyen">Douze clients, douze appels d'offres</h2>
+    <div class="univers">
+      <div style="--c:var(--sous)"><h3>Mobilité</h3><p><b>SNCF Connect</b> · voyager avec son animal<small>Appli mobile · 6 semaines · 45 000 €</small></p><p><b>BlaBlaCar</b> · le covoiturage entre étudiants d'un campus<small>Nouvelle fonction · 5 semaines · 30 000 €</small></p><p><b>Vélib'</b> · signaler un vélo en panne<small>Parcours dans l'appli · 4 semaines · 25 000 €</small></p></div>
+      <div style="--c:var(--bleu)"><h3>Santé et solidarité</h3><p><b>Doctolib</b> · prendre rendez-vous après 75 ans<small>Parcours simplifié · 6 semaines · 50 000 €</small></p><p><b>Croix-Rouge française</b> · recruter de jeunes bénévoles<small>Site et parcours · 5 semaines · 28 000 €</small></p><p><b>Too Good To Go</b> · l'espace des commerçants<small>Outil web · 6 semaines · 40 000 €</small></p></div>
+      <div style="--c:#fff"><h3>Seconde main</h3><p><b>Vinted</b> · les premiers pas des vendeurs<small>Onboarding · 5 semaines · 35 000 €</small></p><p><b>Back Market</b> · tester son téléphone avant de le revendre<small>Nouvelle fonction · 6 semaines · 45 000 €</small></p><p><b>Decathlon</b> · louer son matériel entre particuliers<small>Nouveau service · 8 semaines · 60 000 €</small></p></div>
+      <div style="--c:#7DF0FF"><h3>Emploi et apprentissage</h3><p><b>Welcome to the Jungle</b> · postuler en trois minutes<small>Parcours candidat · 5 semaines · 35 000 €</small></p><p><b>Duolingo</b> · revenir après une semaine d'arrêt<small>Parcours de relance · 4 semaines · 30 000 €</small></p><p><b>Ubisoft</b> · un premier jeu pour grands débutants<small>Tutoriel · 6 semaines · 50 000 €</small></p></div>
+    </div>
+    <p class="note">De vraies marques, des appels d'offres inventés pour le cours : aucune de ces marques n'a commandé ce travail.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Les cartes contraintes">
+  <div class="in">
+    <p class="kick">Et pour pimenter</p>
+    <h2 class="moyen">Chaque agence tire aussi une carte contrainte</h2>
+    <div class="twists" id="twists"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Le tirage au sort">
+  <div class="in haut" style="gap:18px">
+    <p class="kick">Le tirage <span class="tag j">Interaction</span></p>
+    <h2 class="petit">Quel client, quel produit, quelle contrainte ?</h2>
+    <div class="tir-cols">
+      <div class="tir-g">
+        <div class="tir-fen" id="tir-fen">
+          <div class="tir-agence" id="tir-ag">Agence 1</div>
+          <div class="tir-nom" id="tir-nom">?</div>
+          <div class="tir-ev" id="tir-ev"></div>
+          <div class="tir-ct" id="tir-ct">Flèche droite : tirer le client de l'agence suivante</div>
+        </div>
+        <div class="tir-nb"><span>Nombre d'agences</span><div class="nbs" id="nbs"></div></div>
+        <div class="ctl"><button class="btn r" id="tirer">Tirer l'agence suivante</button><button class="btn" id="tir-son">Son : activé</button><button class="btn" id="tir-raz">Recommencer</button></div>
+      </div>
+      <div class="tir-liste" id="agences"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Ce que vous rendez">
+  <div class="in">
+    <p class="kick">Ce que vous rendez · au dernier cours</p>
+    <h2 class="moyen">Un dossier de réponse et une soutenance orale</h2>
+    <div class="grille" style="--c:4">
+      <div class="carte mini pas"><span class="n">01</span><h3>La note de cadrage</h3><p>Objectif, cible, périmètre, critères de réussite.</p></div>
+      <div class="carte mini pas"><span class="n">02</span><h3>Méthode et planning</h3><p>La méthode choisie et pourquoi, le rétroplanning avec ses jalons.</p></div>
+      <div class="carte mini pas"><span class="n">03</span><h3>L'équipe</h3><p>Les rôles, le RACI, les rituels, la façon de gérer un désaccord.</p></div>
+      <div class="carte mini pas"><span class="n">04</span><h3>Le recrutement</h3><p>La fiche de poste du profil manquant, la grille d'entretien, le plan d'intégration.</p></div>
+      <div class="carte mini pas"><span class="n">05</span><h3>La conception</h3><p>Recherche, persona, parcours, et le prototype du moment clé.</p></div>
+      <div class="carte mini v pas"><span class="coin">avec le cours budget et RH</span><h3>Le budget</h3><p>Le devis en jours-personne, dans l'enveloppe du client.</p></div>
+      <div class="carte mini r pas"><span class="n">07</span><h3>Risques et contrainte</h3><p>Le registre des risques et votre réponse à la carte tirée.</p></div>
+      <div class="carte mini j pas"><span class="n">08</span><h3>Le support d'oral</h3><p>La présentation projetée le jour de la soutenance.</p></div>
+    </div>
+    <div class="reponse pas"><b>La soutenance</b><span>15 minutes de présentation, puis 5 minutes de questions du jury, qui joue le client. Chaque membre de l'agence prend la parole.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Ce que regarde le jury">
+  <div class="in">
+    <p class="kick">Le jury · la soutenance</p>
+    <p class="question petit">D'après vous, que regarde le jury ?</p>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><span class="n">1</span><h3>Le pilotage</h3><p>Une méthode adaptée, un planning réaliste, des risques anticipés.</p></div>
+      <div class="carte mini pas"><span class="n">2</span><h3>L'équipe</h3><p>Des rôles clairs, un management pensé, un recrutement justifié.</p></div>
+      <div class="carte mini pas"><span class="n">3</span><h3>L'utilisateur</h3><p>Une solution qui vient de la recherche, testée en vrai.</p></div>
+      <div class="carte mini pas"><span class="n">4</span><h3>La cohérence</h3><p>Planning, équipe et budget qui se répondent.</p></div>
+      <div class="carte mini pas"><span class="n">5</span><h3>La contrainte</h3><p>Une réponse astucieuse, pas un paragraphe ajouté à la fin.</p></div>
+      <div class="carte mini j pas"><span class="n">6</span><h3>L'oral</h3><p>Clair, vivant, dans le temps, et des réponses honnêtes aux questions.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Partie 4 · Votre mission" data-t="Formez votre agence">
+  <div class="in" style="align-items:center;text-align:center">
+    <p class="kick">À vous · 5 minutes</p>
+    <h2>Formez votre agence</h2>
+    <div class="chrono" data-s="300" data-music="1">05:00</div>
+    <p class="lead">4 ou 5 personnes, un nom d'agence, un rôle chacun : chef de projet, UX researcher, UI designer, responsable du pitch.</p>
+    <div class="ctl"><span>Touchez le chrono pour lancer le temps et la musique.</span><button class="btn" id="att-son">Musique : activée</button></div>
+  </div>
+</section>
+
+<section class="slide cover" data-p="Fin" data-t="À vous de jouer">
+  <div class="in">
+    <p class="kick">C'EST PARTI</p>
+    <h1>À vous de jouer.</h1>
+    <div><button class="btn intro-btn" id="outro-btn">♪ Lancer la musique de fin</button></div>
+  </div>
+</section>
+
+</div></div>
+
+<div id="bas"><button id="b-som">Sommaire</button><span class="t" id="horloge">0:00</span><div class="piste" id="piste"><i id="prog"></i></div><span id="pos2">1 / 1</span><button id="b-prev">←</button><button id="b-next">→</button><span id="nbtel" title="Téléphones connectés">0 tél.</span><button id="b-qr">QR</button><button id="b-raz" title="Effacer toutes les réponses reçues">Remise à zéro</button><button id="b-ed">Éditer</button><button class="j" id="b-fs">Plein écran</button></div>
+<div id="edbar"><b>MODE ÉDITION</b><span>Cliquez sur un texte pour le réécrire · E pour quitter</span><button id="ed-copy">Copier mes modifications</button><button class="r" id="ed-reset">Tout réinitialiser</button><span id="edmsg"></span></div>
+<div id="qrbig"><button class="btn fermer" id="qr-x">Fermer</button><div class="qrbox" id="qr-l"></div><div><p class="kick">Sur vos téléphones</p><h2>Scannez pour voter et répondre</h2><p>Le téléphone suit la présentation : chaque vote, nuage de mots, question ou quiz s'affiche tout seul au bon moment.</p><p class="url" id="qr-url"></p><p class="note" id="qr-note">Il faut être connecté à un compte Claude ayant accès à cette page.</p></div></div>
+<div id="telapp"><header><b>PILOTER UN PROJET UX</b><span class="st" id="t-st"><i></i><span>connexion…</span></span></header><div id="tm"></div></div>
+<div id="som"><h2>Sommaire</h2><ol id="som-l"></ol><p class="note">Flèches ← → ou espace pour avancer · S pour le sommaire · F pour le plein écran · E pour le mode édition</p></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const slides=$$('.slide'); let cur=0;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* mise à l'échelle */
+const fit=()=>{const w=window.innerWidth||document.documentElement.clientWidth||1600,hh=window.innerHeight||document.documentElement.clientHeight||900;const s=Math.max(.05,Math.min(w/1600,hh/900));$('#stage').style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);addEventListener('load',fit);fit();setTimeout(fit,300);setTimeout(fit,1500);
+
+let murAuto=()=>{};
+/* navigation */
+const show=(i,toutVoir)=>{
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides[cur].classList.remove('on');cur=i;const s=slides[cur];s.classList.add('on');
+  $$('.pas',s).forEach(p=>p.classList.toggle('vu',!!toutVoir||document.body.classList.contains('edit')));
+  $('#partie').textContent=s.dataset.p||'';
+  const t=`${cur+1} / ${slides.length}`;$('#pos').textContent=t;$('#pos2').textContent=t;
+  $('#prog').style.width=((cur+1)/slides.length*100)+'%';
+  try{history.replaceState(null,'','#'+cur)}catch(e){}
+  murAuto(!!s.querySelector('#mur'));
+  window.__scenePres&&window.__scenePres();
+  if(window.__attStop&&!s.querySelector('[data-music]'))window.__attStop();
+  if(window.__introStop&&!s.querySelector('#intro-btn'))window.__introStop();
+  if(window.__outroStop&&!s.querySelector('#outro-btn'))window.__outroStop();
+};
+const next=()=>{const p=$$('.pas:not(.vu)',slides[cur]);if(p.length){p[0].classList.add('vu');return}if(slides[cur].querySelector('#tir-fen')&&window.__tir&&window.__tir())return;show(cur+1)};
+const prev=()=>{show(cur-1,true)};
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.isContentEditable)return;
+  if(e.key==='e'||e.key==='E'){toggleEdit();return}
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='s'||e.key==='S')$('#som').classList.toggle('on');
+  else if(e.key==='f'||e.key==='F')fs();
+  else if(e.key==='Escape')$('#som').classList.remove('on');
+});
+$('#b-next').onclick=next;$('#b-prev').onclick=prev;
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('#b-fs').onclick=fs;
+$('#piste').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();show(Math.floor((e.clientX-r.left)/r.width*slides.length),true)};
+$('#som-l').innerHTML=slides.map((s,i)=>`<li data-i="${i}" class="${s.dataset.ch?'ch':''}">${esc(s.dataset.t||'')}</li>`).join('');
+$('#som-l').onclick=e=>{const li=e.target.closest('li');if(li){show(+li.dataset.i,true);$('#som').classList.remove('on')}};
+$('#b-som').onclick=()=>$('#som').classList.toggle('on');
+const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#horloge').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
+
+/* votes */
+const RM={v:{},nu:{},so:[],qa:[],reac:{}};const REDRAW=[];
+$$('.vote').forEach(v=>{
+  const key=slides.indexOf(v.closest('.slide'));const c={};$$('.opt',v).forEach(o=>c[o.dataset.k]=0);
+  const draw=()=>{const r=RM.v[key]||{};const all={};Object.keys(c).forEach(k=>all[k]=c[k]+(r[k]||0));const tot=Object.values(all).reduce((a,b)=>a+b,0);
+    $$('.opt',v).forEach(o=>{const p=tot?Math.round(all[o.dataset.k]/tot*100):0;o.querySelector('em').textContent=p+' %';o.querySelector('i').style.width=p+'%'});
+    v.querySelector('.nb').textContent=tot+(tot>1?' votes':' vote')};
+  REDRAW.push(draw);
+  $$('.opt',v).forEach(o=>o.onclick=()=>{c[o.dataset.k]++;draw()});
+  v.querySelector('.simu').onclick=()=>{const ks=Object.keys(c);for(let i=0;i<24;i++){const k=Math.random()<.5?v.dataset.ok:rnd(ks);c[k]++}draw()};
+  v.querySelector('.rev').onclick=()=>{v.querySelector('.reponse').classList.remove('cache');$$('.opt',v).forEach(o=>o.classList.toggle('bon',o.dataset.k===v.dataset.ok))};
+});
+
+/* réactions */
+const em=['👏','🔥','❤️','😂','🤯','☕'];const ce={};em.forEach(e=>ce[e]=0);
+const cpt=()=>$('#cpt-reac').innerHTML=em.map(e=>`<span>${e} ${ce[e]+(RM.reac[e]||0)}</span>`).join('');cpt();REDRAW.push(cpt);
+$('#btn-reac').innerHTML=em.map(e=>`<button data-e="${e}">${e}</button>`).join('');
+const vole=x=>{const f=document.createElement('span');f.className='vol';f.textContent=x;f.style.left=(120+Math.random()*900)+'px';f.style.setProperty('--dx',(Math.random()*160-80)+'px');
+  $('#stage').appendChild(f);setTimeout(()=>f.remove(),2700)};
+$('#btn-reac').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.e;ce[x]++;cpt();vole(x)};
+
+/* nuage */
+const nu={écoute:6,confiance:5,exemple:4,vision:3,clarté:3,humain:2,énergie:2,courage:2};
+const pool=['écoute','confiance','exemple','vision','clarté','bienveillance','humain','énergie','courage','respect','soutien','humilité','décision','honnêteté'];
+const cols=['#fff','#FFD84D','#2830E6','#3BD98A','#5AA9FF'];
+const drawNu=()=>{const m={...nu};for(const[w,n]of Object.entries(RM.nu))m[w]=(m[w]||0)+n;const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,26);
+  const mix=e.map((x,i)=>({w:x[0],n:x[1],c:cols[i%cols.length]})).sort((a,b)=>a.w.localeCompare(b.w));
+  $('#nuage').innerHTML=mix.map(x=>`<span style="font-size:${Math.min(96,22+x.n*7)}px;color:${x.c}">${esc(x.w)}</span>`).join('')};
+drawNu();REDRAW.push(drawNu);
+const addNu=w=>{w=w.trim().toLowerCase().split(/\s+/)[0];if(!w)return;nu[w]=(nu[w]||0)+1;drawNu()};
+$('#nuage-ok').onclick=()=>{const i=$('#nuage-in');if(!i.value.trim())return;addNu(i.value);i.value='';$('#nuage-merci').textContent="Envoyé ! Regardez l'écran."};
+$('#nuage-in').onkeydown=e=>{if(e.key==='Enter')$('#nuage-ok').click()};
+$('#nuage-simu').onclick=()=>{for(let i=0;i<10;i++)addNu(rnd(pool))};
+
+/* sondage */
+const so=[['Le temps sous-estimé',0],["Un membre qui décroche",0],["Un client qui change d'avis",0],['Des tests utilisateurs bâclés',0]];
+const drawSo=()=>{const v=so.map((x,i)=>x[1]+(RM.so[i]||0));const tot=v.reduce((a,b)=>a+b,0);
+  $('#sondage').innerHTML=so.map((x,i)=>{const p=tot?Math.round(v[i]/tot*100):0;return`<div class="barre"><span>${esc(x[0])}</span><div class="p"><i style="width:${p}%"></i></div><em>${p} %</em></div>`}).join('');
+  $('#sondage-nb').textContent=tot+(tot>1?' votes':' vote')};
+$('#sondage-tel').innerHTML=so.map((x,i)=>`<button class="choix" data-i="${i}">${esc(x[0])}</button>`).join('');
+$('#sondage-tel').onclick=e=>{const b=e.target.closest('button');if(!b)return;so[+b.dataset.i][1]++;$$('#sondage-tel .choix').forEach(c=>c.classList.toggle('ok',c===b));$('#sondage-merci').textContent='Vote enregistré !';drawSo()};
+$('#sondage-simu').onclick=()=>{for(let i=0;i<20;i++)so[Math.floor(Math.random()**1.6*so.length)][1]++;drawSo()};
+drawSo();REDRAW.push(drawSo);
+
+/* questions votées */
+const qa=[{q:"Comment gérer quelqu'un qui veut tout décider seul ?",n:7,a:'Inès · en salle'},{q:'Faut-il vraiment un chef de projet dans un groupe de 4 ?',n:5,a:'Anonyme'},{q:'Comment dire non à un client sans le perdre ?',n:3,a:'Yanis · en salle'},{q:'Comment répartir le travail équitablement ?',n:2,a:'Léa · en salle'}];
+let qaHid=new Set();try{qaHid=new Set(JSON.parse(localStorage.getItem('ux-qa-hid')||'[]'))}catch(e){}
+const qaAll=()=>{const m=qa.map(x=>({...x}));for(const r of RM.qa){const f=m.find(y=>y.q===r.q);if(f)f.n+=r.n;else m.push({...r})}return m.filter(x=>!qaHid.has(x.q)).sort((a,b)=>b.n-a.n)};
+const drawQa=()=>{const L=qaAll();if(window.__scenePres)window.__scenePres();$('#qa').innerHTML=L.slice(0,6).map((x,i)=>`<div class="it ${i===0?'top':''}"><button data-q="${esc(x.q)}">▲ ${x.n}</button><span>${esc(x.q)}<small>${esc(x.a)}</small></span><button class="del" data-del="${esc(x.q)}" title="Retirer cette question">✕</button></div>`).join('')};
+$('#qa').onclick=e=>{const d=e.target.closest('[data-del]');if(d){qaHid.add(d.dataset.del);try{localStorage.setItem('ux-qa-hid',JSON.stringify([...qaHid]))}catch(er){}drawQa();return}const b=e.target.closest('button');if(!b)return;let x=qa.find(y=>y.q===b.dataset.q);if(!x){x={q:b.dataset.q,n:0,a:''};qa.push(x)}x.n++;drawQa()};
+$('#qa-ok').onclick=()=>{const i=$('#qa-in');const v=i.value.trim();if(!v)return;qa.push({q:v,n:1,a:'Vous · en salle'});i.value='';$('#qa-merci').textContent='Question envoyée !';drawQa()};
+$('#qa-in').onkeydown=e=>{if(e.key==='Enter')$('#qa-ok').click()};
+$('#qa-simu').onclick=()=>{for(let i=0;i<8;i++)rnd(qa).n++;drawQa()};
+drawQa();REDRAW.push(drawQa);
+
+/* quiz */
+const QZ=[
+ {q:'Le triangle du projet relie…',o:['Design, développement, tests','Périmètre, délai, coût','Client, équipe, jury','Idée, maquette, code'],b:1,x:'Si le périmètre grossit, le délai ou le coût bougent aussi.'},
+ {q:'Une débutante très motivée : quel style de management ?',o:['Déléguer','Soutenir','Diriger','Ignorer'],b:2,x:'Elle a l\'envie, il lui faut un cadre clair pour réussir vite.'},
+ {q:'Dans un entretien, la méthode STAR sert à…',o:['Noter le candidat sur 5 étoiles','Faire raconter une situation vécue','Tester ses logiciels','Négocier le salaire'],b:1,x:'Situation, tâche, action, résultat : des faits, pas des promesses.'},
+ {q:'Le jury pose une question dont vous ignorez la réponse. Vous…',o:['Inventez avec assurance','Changez de sujet','Le dites, et proposez de revenir avec la réponse','Regardez vos notes en silence'],b:2,x:'L\'honnêteté rassure le client, l\'invention le fait douter de tout.'}];
+const LIVE={on:false,seen:new Map()};
+const joueurs=[['Inès',0],['Tom',0],['Sacha',0],['Nour',0],['Vous',0]];
+let qi=-1,tmr=null,t=0,rep=false;
+const drawClas=()=>{joueurs.sort((a,b)=>b[1]-a[1]);$('#qz-clas').innerHTML=joueurs.slice(0,8).map((j,i)=>`<div class="${j[0]==='Vous'?'moi':''}"><span>${i+1}. ${esc(j[0])}</span><span>${j[1]}</span></div>`).join('')};
+const finQ=(choix)=>{if(rep)return;rep=true;clearInterval(tmr);const Q=QZ[qi];setTimeout(()=>window.__scenePres&&window.__scenePres(),0);
+  $$('#qz-o button').forEach((b,i)=>{b.classList.add(i===Q.b?'oui':'non')});
+  if(choix===Q.b)joueurs.find(j=>j[0]==='Vous')[1]+=500+Math.round(t*50);
+  if(!LIVE.on)joueurs.forEach(j=>{if(j[0]!=='Vous'&&Math.random()<.65)j[1]+=500+Math.round(Math.random()*400)});
+  for(const[pid,tp]of LIVE.seen){const a=tp.a.qz;if(!a||a.i!==qi)continue;const nm=(tp.n||'Anonyme').slice(0,18);let j=joueurs.find(x=>x[0]===nm);if(!j){j=[nm,0];joueurs.push(j)}if(a.c===Q.b)j[1]+=500+Math.round(Math.max(0,Math.min(15,+a.t||0))*50)}
+  $('#qz-exp').textContent=(choix===Q.b?'Bonne réponse ! ':choix===-1?'Temps écoulé. ':'Raté. ')+Q.x;drawClas()};
+const lanceQ=()=>{qi++;if(qi>=QZ.length){$('#qz-q').textContent='Fin du quiz ! Regardez le classement.';$('#qz-o').innerHTML='';$('#qz-exp').textContent='';setTimeout(()=>window.__scenePres&&window.__scenePres(),0);return}
+  rep=false;const Q=QZ[qi];$('#qz-lbl').textContent=`QUESTION ${qi+1} / ${QZ.length}`;$('#qz-q').textContent=Q.q;$('#qz-exp').textContent='';
+  $('#qz-o').innerHTML=Q.o.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('');t=15;
+  setTimeout(()=>window.__scenePres&&window.__scenePres(),0);clearInterval(tmr);tmr=setInterval(()=>{t-=.1;$('#qz-t').style.width=Math.max(0,t/15*100)+'%';if(t<=0)finQ(-1)},100)};
+$('#qz-o').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)finQ(+b.dataset.i)};
+$('#qz-go').onclick=()=>{qi=-1;joueurs.forEach(j=>j[1]=0);drawClas();lanceQ()};
+$('#qz-next').onclick=()=>{if(qi<0)return $('#qz-go').click();lanceQ()};
+$('#qz-q').textContent='Un quiz de 4 questions sur les trois parties du cours.';
+$('#qz-o').innerHTML='<div class="qz-how"><p><b>1</b>Le formateur clique sur « Lancer le quiz ».</p><p><b>2</b>La question s\'affiche ici et sur vos téléphones. Vous avez 15 secondes.</p><p><b>3</b>Plus vous répondez vite, plus vous marquez de points.</p><p><b>4</b>« Question suivante » pour continuer. Le classement est à droite.</p></div>';
+drawClas();
+
+/* mur */
+const posts=[['Julie','On a tout fait la veille du rendu. Plus jamais sans rétroplanning.'],['Karim',"Deux personnes « validaient » les maquettes. Personne ne tranchait. Depuis : un seul décideur."],['Emma',"On n'a pas osé dire au client que c'était trop. On a livré à moitié. Dire non, ça s'apprend."],['Lucas',"Un membre ne disait jamais rien en réunion. En tête-à-tête, il avait les meilleures idées."],['Chloé',"Le prototype a planté pendant l'oral. Depuis, j'ai toujours des captures de secours."],['Hugo','On s\'est réparti les tâches sans se parler. Trois écrans dans trois styles différents.'],['Sarah','Un feedback brutal sur Slack a plombé l\'équipe une semaine. En face, ça aurait pris 5 minutes.']];
+const pc=['#FFD84D','#FF5A4F','#3BD98A','#5AA9FF','#fff'];let pi=0,murT=null;
+const addPost=(n,m)=>{const d=document.createElement('div');d.className='post';d.innerHTML=`<div class="qui"><i style="background:${rnd(pc)}">${esc(n[0]||'?').toUpperCase()}</i>${esc(n)}</div>${esc(m)} <span class="h">#ProjetUX</span>`;$('#mur').prepend(d);$$('#mur .post').slice(9).forEach(x=>x.remove())};
+for(let i=0;i<4;i++){addPost(...posts[pi]);pi++}
+murAuto=(on)=>{clearInterval(murT);if(on)murT=setInterval(()=>{if(pi<posts.length){addPost(...posts[pi]);pi++}else clearInterval(murT)},3500)};
+$('#mur-ok').onclick=()=>{const m=$('#mur-in').value.trim();if(!m)return;const n=$('#mur-nom').value.trim()||'Anonyme';$('#mur-merci').textContent='Validé par le formateur !';setTimeout(()=>addPost(n,m),700);$('#mur-in').value=''};
+$('#mur-in').onkeydown=e=>{if(e.key==='Enter')$('#mur-ok').click()};
+
+/* sons */
+let sonOn=true;
+const AU={ac:null};
+const ac=()=>{try{AU.ac=AU.ac||new (window.AudioContext||window.webkitAudioContext)();if(AU.ac.state==='suspended')AU.ac.resume();return AU.ac}catch(e){return null}};
+const bip=(f,d,type='sine',v=.1,at=0)=>{const c=sonOn&&ac();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)};
+const bruit=(d,v,at=0,freq=500,type='lowpass')=>{const c=sonOn&&ac();if(!c)return;const t=c.currentTime+at,n=c.sampleRate*d,b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)};
+const note=(f,at,d,type='square',v=.08,to=null,vib=0)=>{const c=sonOn&&ac();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib;lg.gain.value=f*.03;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.05)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+Math.max(.02,d-.06));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)};
+const kick=at=>note(150,at,.18,'sine',.5,40);
+const hat=at=>bruit(.04,.06,at,7000,'highpass');
+const hz=n=>440*Math.pow(2,(n-69)/12);
+const applause=(at,d)=>{for(let x=0;x<d;x+=.025)bruit(.03,.03+Math.random()*.05,at+x,2500+Math.random()*3000,'bandpass')};
+
+/* chronos et musique d'attente */
+const ATT={it:null,k:0,on:true};
+const attBar=()=>{const k=ATT.k++;const prog=[[57,60,64,67],[62,65,69,72],[55,59,62,65],[60,64,67,71]];const ch=prog[k%4];
+  ch.forEach(n=>note(hz(n),0,1.95,'sine',.035));note(hz(ch[0]-24),0,.45,'triangle',.12);note(hz(ch[0]-17),1,.45,'triangle',.1);
+  for(let b=0;b<2;b+=.5)bruit(.03,.025,b+.25,8000,'highpass');
+  const sc=[0,2,4,7,9];for(let i=0;i<4;i++)if(Math.random()<.6)note(hz(72+sc[Math.floor(Math.random()*5)]+(Math.random()<.3?-12:0)),i*.5+Math.random()*.1,.4,'triangle',.05)};
+const attStart=()=>{if(!ATT.on)return;clearInterval(ATT.it);ATT.k=0;attBar();ATT.it=setInterval(attBar,2000)};
+const attStop=()=>{clearInterval(ATT.it);ATT.it=null};
+window.__attStop=()=>attStop();
+const attFin=()=>{attStop();[72,76,79,84].forEach((n,i)=>note(hz(n),i*.12,i===3?1:.15,'triangle',.1));note(hz(84),.5,1.2,'sine',.08)};
+$$('.chrono').forEach(c=>{let r=+c.dataset.s,on=false,it=null;const mus=c.dataset.music==='1';const f=()=>c.textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');
+  c.onclick=()=>{if(r<=0){r=+c.dataset.s;c.classList.remove('fin');f();return}on=!on;clearInterval(it);
+    if(mus){on?attStart():attStop()}
+    if(on)it=setInterval(()=>{r--;f();if(r<=0){clearInterval(it);on=false;c.classList.add('fin');attFin()}},1000)}});
+const bm=$('#att-son');if(bm)bm.onclick=()=>{ATT.on=!ATT.on;bm.textContent='Musique : '+(ATT.on?'activée':'coupée');if(!ATT.on)attStop()};
+
+/* cartes contraintes */
+const TW=[["Un départ","Un membre de l'agence part en semaine 3. Qui reprend quoi ?"],["Budget raboté","Le client retire 20 % du budget à mi-parcours."],["Délai avancé","Le lancement est avancé de deux semaines."],["Nouvel interlocuteur","Votre contact chez le client change. Le nouveau veut tout revoir."],["Équipe à distance","La moitié de l'agence travaille à distance, avec 6 heures de décalage."],["Un stagiaire à former","Un débutant rejoint l'équipe. Il doit progresser et contribuer."],["La star solitaire","Votre meilleur designer veut tout décider seul."],["Accessibilité","Le produit doit être utilisable par des personnes malvoyantes."]];
+$('#twists').innerHTML=TW.map((x,i)=>`<div class="tw-c pas" style="--r:${[-2,1.5,-1,2][i%4]}deg"><b>CONTRAINTE ${i+1}</b><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('');
+
+/* tirage */
+const EV=[['SNCF Connect','Voyager avec son animal'],['BlaBlaCar','Le covoiturage entre étudiants'],["Vélib'",'Signaler un vélo en panne'],['Doctolib','Prendre rendez-vous après 75 ans'],['Croix-Rouge française','Recruter de jeunes bénévoles'],['Too Good To Go','L\'espace des commerçants'],['Vinted','Les premiers pas des vendeurs'],['Back Market','Tester son téléphone avant de le revendre'],['Decathlon','Louer son matériel entre particuliers'],['Welcome to the Jungle','Postuler en trois minutes'],['Duolingo','Revenir après une semaine d\'arrêt'],['Ubisoft','Un premier jeu pour grands débutants']];
+let nbA=6,TIR=[],roule=false;
+const AMB=[
+ {nom:'Roulement de tambour',spin(d){let k=0,at=0;while(at<d){bruit(.12,.05+.18*(at/d),at,260);at+=Math.max(.045,.16-k*.006);k++}note(55,0,d,'sawtooth',.06,82)},
+  fin(){bruit(1.4,.5,0,120);bip(55,1.2,'sine',.45);bruit(.6,.15,0,6000,'highpass');[60,64,67,72].forEach((n,i)=>note(hz(n),.08+i*.1,i===3?.9:.12,'square',.07))}},
+ {nom:'Jeu télévisé des années 80',spin(d){const arp=[60,64,67,72];let at=0,k=0;while(at<d){const up=at>d/2?12:0;note(hz(arp[k%4]+up),at,.07,'square',.05);at+=.085;k++}for(let b=0;b<d;b+=.34)kick(b)},
+  fin(){note(hz(72),0,.15,'square',.09);note(hz(79),.16,.6,'square',.09);applause(.2,1.6)}},
+ {nom:'Dessin animé',spin(d){note(300,0,d,'sine',.08,1400,6);for(let b=.4;b<d;b+=.55+Math.random()*.3)note(700,b,.25,'sine',.12,90)},
+  fin(){note(420,0,.12,'square',.12,380);note(420,.18,.22,'square',.12,360);note(hz(74),.5,.12,'sawtooth',.06,null,9);note(hz(72),.62,.35,'sawtooth',.06,null,9)}},
+ {nom:'Jeu vidéo 8 bits',spin(d){const sc=[0,2,4,7,9];let at=0,k=0;while(at<d){note(hz(64+sc[Math.floor(Math.random()*5)]+12*(Math.floor(k/12)%2)),at,.08,'square',.05);at+=.1;k++}for(let b=0;b<d;b+=.4)note(hz(40),b,.15,'triangle',.15)},
+  fin(){[60,64,67,72,76,79,84].forEach((n,i)=>note(hz(n),i*.05,.12,'square',.07));note(hz(84),.4,.5,'square',.06,null,7)}},
+ {nom:'Disco',spin(d){const bass=[36,48,36,48,41,53,43,55];let k=0;for(let b=0;b<d;b+=.25){if(k%2===0)kick(b);else hat(b);note(hz(bass[k%8]),b,.2,'sawtooth',.07);k++}},
+  fin(){[0,.3,.6].forEach((at,i)=>[466,470,587].forEach(f=>note(f,at,i===2?.8:.22,'sawtooth',.06)))}},
+ {nom:'Ascenseur',spin(d){const ch=[[60,64,67,71],[57,60,64,67],[62,65,69,72],[55,59,62,65]];let k=0;for(let b=0;b<d;b+=.6){ch[k%4].forEach(n=>note(hz(n),b,.55,'sine',.04));k++}},
+  fin(){note(hz(84),0,1.2,'sine',.15);note(hz(88),0,1.2,'sine',.08)}}
+];
+const tic=()=>bip(1500+Math.random()*300,.03,'square',.02);
+let ambOrdre=[],ambDer=-1;
+const prochaineAmb=()=>{if(!ambOrdre.length){ambOrdre=shuf([...AMB.keys()]);if(ambOrdre[0]===ambDer)ambOrdre.push(ambOrdre.shift())}ambDer=ambOrdre.shift();return AMB[ambDer]};
+const tromboneTriste=()=>{[67,66,65].forEach((n,i)=>note(hz(n-12),i*.32,.3,'sawtooth',.08));note(hz(52),.96,1.1,'sawtooth',.08,null,6)};
+const dunDun=()=>{note(hz(43),0,.2,'sawtooth',.12);note(hz(43),.28,.2,'sawtooth',.12);note(hz(42),.56,1.2,'sawtooth',.12,null,4)};
+const suspCt=d=>{for(let b=0;b<d;b+=.62){bip(52,.16,'sine',.35,b);bip(48,.14,'sine',.25,b+.2)}};
+const drawTir=()=>{
+  $('#nbs').innerHTML=[4,5,6,7,8,9,10,11,12].map(n=>`<button data-n="${n}" class="${n===nbA?'on':''}">${n}</button>`).join('');
+  $('#agences').innerHTML=Array.from({length:nbA},(_,i)=>{const m=TIR[i];return`<div class="tir-l ${m?'ok':i===TIR.length?'cur':''}"><b>AGENCE ${i+1}</b><span>${m?esc(m.e[0]):'…'}</span>${m?`<i style="opacity:1">${esc(m.e[1])}</i><i>⚑ ${esc(m.c)}</i>`:''}</div>`}).join('');
+  $('#tirer').textContent=TIR.length<nbA?`Tirer l'agence ${TIR.length+1}`:'Toutes les agences sont tirées';
+  if(!roule&&!TIR.length)$('#tir-ag').textContent='Agence 1';
+};
+$('#nbs').onclick=e=>{const b=e.target.closest('button');if(!b||roule)return;nbA=+b.dataset.n;if(TIR.length>nbA)TIR=TIR.slice(0,nbA);drawTir()};
+$('#tir-son').onclick=()=>{sonOn=!sonOn;$('#tir-son').textContent='Son : '+(sonOn?'activé':'coupé')};
+$('#tir-raz').onclick=()=>{if(roule)return;TIR=[];$('#tir-nom').textContent='?';$('#tir-ev').textContent='';const ct=$('#tir-ct');ct.className='tir-ct';ct.textContent="Flèche droite : tirer le client de l'agence suivante";$('#tir-fen').classList.remove('pose');drawTir()};
+const spin=(el,pool,final,tours,onTick,done)=>{let k=0;const pas=()=>{k++;el.textContent=k<tours?pool[Math.floor(Math.random()*pool.length)]:final;onTick();if(k<tours)setTimeout(pas,40+k*k*.45);else done()};pas()};
+const tirer=()=>{if(roule||TIR.length>=nbA)return;roule=true;
+  const prisE=new Set(TIR.map(x=>x.e[0]));let resteE=EV.filter(x=>!prisE.has(x[0]));if(!resteE.length)resteE=EV.slice();
+  const prisC=new Set(TIR.map(x=>x.c));let resteC=TW.map(x=>x[0]).filter(x=>!prisC.has(x));if(!resteC.length)resteC=TW.map(x=>x[0]);
+  const e=rnd(resteE),c=rnd(resteC);
+  const fen=$('#tir-fen'),nom=$('#tir-nom'),ct=$('#tir-ct');
+  const amb=prochaineAmb();$('#tir-ag').textContent='Agence '+(TIR.length+1);ct.className='tir-ct';ct.textContent='♪ Ambiance : '+amb.nom;
+  fen.classList.remove('pose');fen.classList.add('roule');
+  if(sonOn&&ac())amb.spin(3.9);
+  $('#tir-ev').textContent='';spin(nom,EV.map(x=>x[0]),e[0],26,tic,()=>{fen.classList.remove('roule');fen.classList.add('pose');if(sonOn&&ac())amb.fin();$('#tir-ev').textContent=e[1];ct.textContent='Et votre contrainte…';
+    setTimeout(()=>{ct.className='tir-ct carte roule';suspCt(2.2);
+      spin(ct,TW.map(x=>'⚑ '+x[0]),'⚑ '+c,18,tic,()=>{ct.classList.remove('roule');(TIR.length%2?dunDun:tromboneTriste)();const d=TW.find(x=>x[0]===c);ct.title=d?d[1]:'';
+        TIR.push({e,c});roule=false;drawTir()})},1100)})};
+$('#tirer').onclick=tirer;window.__tir=()=>{if(roule)return true;if(TIR.length<nbA){tirer();return true}return false};
+drawTir();
+
+/* mode édition */
+const KEY='projet-ux-edits-v1';
+const HORS='.tel,.ecran,#twists,#agences,.chrono,.ctl,.reponse>b,.kick,.tag';
+const eds=[];
+slides.forEach((s,si)=>{let k=0;
+  $$('h1,h2,h3,p,li,.opt span,.reponse span,.carte .n,.frise .h',s).forEach(el=>{
+    if(el.closest(HORS))return;if(el.parentElement.closest('.ed'))return;if(el.querySelector('h1,h2,h3,p,li'))return;
+    el.classList.add('ed');el.dataset.id=si+'-'+(k++);el.dataset.orig=el.innerHTML;eds.push(el)})});
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+eds.forEach(el=>{if(saved[el.dataset.id]!=null){el.innerHTML=saved[el.dataset.id];el.classList.add('modif')}});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const msg=t=>{$('#edmsg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#edmsg').textContent='',2500)};
+const toggleEdit=()=>{const on=document.body.classList.toggle('edit');$('#b-ed').classList.toggle('on',on);
+  eds.forEach(el=>on?el.setAttribute('contenteditable','true'):el.removeAttribute('contenteditable'));
+  if(on)$$('.slide.on .pas').forEach(p=>p.classList.add('vu'));else document.activeElement?.blur?.()};
+$('#b-ed').onclick=toggleEdit;
+document.addEventListener('input',e=>{const el=e.target.closest?.('.ed');if(!el)return;
+  if(el.innerHTML===el.dataset.orig){delete saved[el.dataset.id];el.classList.remove('modif')}else{saved[el.dataset.id]=el.innerHTML;el.classList.add('modif')}save();msg('Enregistré')});
+document.addEventListener('click',e=>{if(document.body.classList.contains('edit')&&e.target.closest('.ed,.opt')){e.stopPropagation();if(!e.target.closest('.ed'))e.preventDefault()}},true);
+document.addEventListener('paste',e=>{if(!e.target.closest?.('.ed'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+$('#ed-copy').onclick=async()=>{const txt=s=>{const d=document.createElement('div');d.innerHTML=s;return d.textContent.trim()};
+  const l=eds.filter(el=>saved[el.dataset.id]!=null).map(el=>{const si=+el.dataset.id.split('-')[0];
+    return`Slide ${si+1} (${slides[si].dataset.t})\n  avant : ${txt(el.dataset.orig)}\n  après : ${txt(saved[el.dataset.id])}`});
+  const out=l.length?'Mes modifications sur « Piloter un projet UX » :\n\n'+l.join('\n\n'):'Aucune modification.';
+  try{await navigator.clipboard.writeText(out);msg(l.length+' modif. copiée'+(l.length>1?'s':''))}catch(err){msg('Copie refusée par le navigateur')}};
+let conf=0;
+$('#ed-reset').onclick=()=>{if(Date.now()-conf>3000){conf=Date.now();msg('Cliquez encore pour confirmer');return}
+  eds.forEach(el=>{el.innerHTML=el.dataset.orig;el.classList.remove('modif')});saved={};save();msg("Textes d'origine restaurés")};
+
+/* ===== direct : les téléphones votent ===== */
+const SELF=!!document.querySelector('meta[name="relais"]');
+const TEL_URL=SELF?location.origin+location.pathname.replace(/index\.html$/,'')+'#tel':'https://claude.ai/artifact/D5CQDZmegVgB2ocjjqGMYy#tel';
+const makeWsRoom=()=>{let ws=null,me=null,conn=false;const pres={};let peers=new Map();const hs=[],cs=[];let tm=0;
+  const snap=()=>[...peers.entries()].map(([peer,p])=>({peer,presence:p,isMe:peer===me,sameTab:peer===me,updatedAt:Date.now()}));
+  const fire=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;const s=snap();hs.forEach(f=>{try{f({peers:s})}catch(e){}})},60)};
+  const setC=c=>{conn=c;cs.forEach(f=>{try{f(c)}catch(e){}})};
+  const open=()=>{try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?room=ux')}catch(e){setTimeout(open,3000);return}
+    ws.onopen=()=>{setC(true);ws.send(JSON.stringify({t:'p',p:pres}))};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.t==='hello'){me=m.you;peers=new Map((m.peers||[]).map(x=>[x.id,x.p||{}]));peers.set(me,{...pres});fire()}
+      else if(m.t==='u'){peers.set(m.peer,m.p||{});fire()}else if(m.t==='l'){peers.delete(m.peer);fire()}};
+    ws.onclose=()=>{setC(false);if(me)peers.delete(me);me=null;setTimeout(open,1500)};ws.onerror=()=>{}};
+  open();setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"t":"ping"}')},25000);
+  return{presence:async patch=>{for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}if(me)peers.set(me,{...pres});fire();if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',p:pres}))},
+    onPeers:f=>{hs.push(f);setTimeout(()=>f({peers:snap()}),0);return()=>{}},
+    onConnection:f=>{cs.push(f);setTimeout(()=>f(conn),0);return()=>{}}}};
+const isTel=location.hash==='#tel';
+const TY={};
+slides.forEach((s,i)=>{
+  if(s.querySelector('.vote'))TY[i]={t:'vote',q:(s.querySelector('.question')||{}).textContent||'',o:$$('.opt',s).map(o=>[o.dataset.k,o.querySelector('span').textContent])};
+  else if(s.querySelector('#btn-reac'))TY[i]={t:'reac',q:'Comment vous sentez-vous ?'};
+  else if(s.querySelector('#nuage'))TY[i]={t:'nuage',q:'En un mot, un bon leader, c\'est…'};
+  else if(s.querySelector('#sondage'))TY[i]={t:'sondage',q:'Le plus gros risque d\'un projet UX en groupe ?',o:so.map(x=>x[0])};
+  else if(s.querySelector('#qa'))TY[i]={t:'qa',q:'Votre question sur le travail en équipe'};
+  else if(s.querySelector('#qz-o'))TY[i]={t:'quiz'};
+  else if(s.querySelector('#mur'))TY[i]={t:'mur',q:'Une galère d\'équipe, et ce que vous en avez appris ?'};
+});
+const drawQR=(el,size)=>{el.innerHTML='';try{new QRCode(el,{text:TEL_URL,width:size,height:size,colorDark:'#14121c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent='QR indisponible : '+TEL_URL;el.style.cssText+='font:12px monospace;color:#111;width:auto;height:auto;word-break:break-all'}};
+if(!isTel){
+  Object.keys(TY).forEach(i=>{const s=slides[i];if(s.querySelector('.qr-auto'))return;const d=document.createElement('div');d.className='qrmini';d.innerHTML='<div class="qrbox"></div><span>Votez ici</span>';d.onclick=()=>$('#qrbig').classList.add('on');s.appendChild(d)});
+  setTimeout(()=>{$$('.qrmini .qrbox').forEach(b=>drawQR(b,180));$$('.qr-auto').forEach(b=>drawQR(b,300));drawQR($('#qr-l'),420)},50);
+  $('#qr-url').textContent=TEL_URL;if(SELF)$('#qr-note').textContent='Aucun compte nécessaire : il suffit d\'être connecté à Internet.';
+  $('#b-qr').onclick=()=>$('#qrbig').classList.toggle('on');$('#qr-x').onclick=()=>$('#qrbig').classList.remove('on');
+}
+const getRoom=async()=>{if(SELF)return makeWsRoom();try{return window.claude&&window.claude.use?await window.claude.use('room'):null}catch(e){return null}};
+
+let EP='0';try{EP=localStorage.getItem('ux-live-ep')||'0'}catch(e){}
+if(!isTel){let rz=0;$('#b-raz').onclick=()=>{if(Date.now()-rz>3000){rz=Date.now();$('#b-raz').textContent='Confirmer ?';setTimeout(()=>$('#b-raz').textContent='Remise à zéro',3000);return}
+  EP=String(Date.now());try{localStorage.setItem('ux-live-ep',EP);localStorage.removeItem('ux-qa-hid')}catch(e){}
+  try{location.reload()}catch(e){LIVE.seen.clear();REDRAW.forEach(f=>f())}}}
+
+/* écran de la salle */
+if(!isTel)(async()=>{
+  const room=await getRoom();if(!room){$('#nbtel').textContent='direct indisponible';return}
+  LIVE.on=true;
+  let lastP='';window.__scenePres=()=>{const L=qaAll().slice(0,8).map(x=>[String(x.q).slice(0,90),x.n]);const P={role:'scene',s:cur,q:qi,open:qi>=0&&qi<QZ.length&&!rep,qa:L,ep:EP};const j=JSON.stringify(P);if(j===lastP)return;lastP=j;room.presence(P).catch(()=>{lastP=''})};
+  window.__scenePres();
+  const lastR={};const murVu=new Set();
+  const agg=()=>{
+    const v={},nuR={},soR=[],qaR={},reac={};
+    for(const[pid,tp]of LIVE.seen){const a=tp.a||{};
+      for(const k in a){const x=a[k];const i=+k;if(!TY[i])continue;const t=TY[i].t;
+        if(t==='vote'&&typeof x==='string'){(v[i]=v[i]||{})[x]=((v[i]||{})[x]||0)+1}
+        if(t==='nuage'&&Array.isArray(x))x.slice(0,5).forEach(w=>{w=String(w).toLowerCase().trim().split(/\s+/)[0].slice(0,20);if(w)nuR[w]=(nuR[w]||0)+1});
+        if(t==='sondage'&&Number.isInteger(x))soR[x]=(soR[x]||0)+1;
+        if(t==='qa'&&x&&typeof x==='object'){(x.q||[]).slice(0,3).forEach(q=>{q=String(q).slice(0,90);if(q){qaR[q]=qaR[q]||{q,n:0,a:(tp.n||'Anonyme')+' · téléphone'};qaR[q].n++}});(x.up||[]).slice(0,30).forEach(q=>{q=String(q);qaR[q]=qaR[q]||{q,n:0,a:'Salle'};qaR[q].n++})}
+        if(t==='reac'&&x&&typeof x==='object')for(const e of em)reac[e]=(reac[e]||0)+Math.max(0,Math.min(9999,+x[e]||0));
+        if(t==='mur'&&Array.isArray(x))x.slice(-3).forEach(m=>{const key=pid+'|'+(m&&m.k);if(m&&m.m&&!murVu.has(key)){murVu.add(key);addPost(tp.n||'Anonyme',String(m.m).slice(0,110))}});
+      }}
+    for(const e of em){const d=(reac[e]||0)-(lastR[e]||0);if(d>0&&slides[cur].querySelector('#btn-reac'))for(let k=0;k<Math.min(d,6);k++)setTimeout(()=>vole(e),k*120);lastR[e]=reac[e]||0}
+    RM.v=v;RM.nu=nuR;RM.so=soR;RM.qa=Object.values(qaR);RM.reac=reac;REDRAW.forEach(f=>f());
+  };
+  room.onPeers(ch=>{let n=0;for(const p of ch.peers){const pr=p.presence||{};if(pr.role==='tel'&&!p.sameTab){n++;const sid=typeof pr.cid==='string'?pr.cid.slice(0,20):p.peer;if(pr.ep!==EP){LIVE.seen.delete(sid);continue}LIVE.seen.set(sid,{n:String(pr.n||'').slice(0,20),a:pr.a&&typeof pr.a==='object'?pr.a:{}})}}
+    $('#nbtel').textContent=n+' tél.';agg();
+  });
+})();
+
+/* téléphone */
+if(isTel){
+  document.body.classList.add('mtel');
+  let nom='';try{nom=localStorage.getItem('tel-nom')||''}catch(e){}
+  const A={};let room=null,scene=null,lastKey='',qzSeen={};
+  let myEp=null;let cid='';try{cid=localStorage.getItem('tel-id')||''}catch(e){}if(!cid){cid=Math.random().toString(36).slice(2,12);try{localStorage.setItem('tel-id',cid)}catch(e){}}
+  const send=()=>{if(room)room.presence({role:'tel',n:nom,a:A,ep:myEp,cid}).catch(()=>{})};
+  const st=(ok,t)=>{$('#t-st').classList.toggle('ok',ok);$('#t-st span').textContent=t};
+  const M=$('#tm');
+  const ok=t=>{const o=M.querySelector('.ok');if(o)o.textContent=t};
+  let lastList='';
+  const updList=(L,K)=>{const box=$('#t-list');if(!box)return;L=Array.isArray(L)?L:[];const j=JSON.stringify(L);if(j===lastList&&box.childElementCount)return;lastList=j;
+    const mine=(A[K]&&A[K].q)||[],up=(A[K]&&A[K].up)||[];
+    box.innerHTML=L.length?L.map(x=>{const q=Array.isArray(x)?x[0]:x,n=Array.isArray(x)?x[1]:'';return`<div class="qq"><button class="${up.includes(q)?'sel':''}" data-q="${esc(q)}">▲ ${esc(n)}</button><span>${esc(q)}${mine.includes(q)?' <b style="color:var(--sous)">(vous)</b>':''}</span></div>`}).join(''):'<p>Aucune question pour l\'instant.</p>'};
+  const render=(force)=>{
+    if(!nom){if(lastKey==='nom'&&!force)return;lastKey='nom';
+      M.innerHTML='<p class="k">BIENVENUE</p><h1>Votre prénom pour le quiz et le mur</h1><input id="t-nom" maxlength="18" placeholder="Prénom" autocomplete="off"><button class="go" id="t-go">C\'est parti</button>';
+      $('#t-go').onclick=()=>{const v=$('#t-nom').value.trim();if(!v)return;nom=v;try{localStorage.setItem('tel-nom',v)}catch(e){}send();render(true)};return}
+    if(!room){M.innerHTML='<div class="att"><span>🔒</span>Connexion impossible.<br><small style="font-weight:400">'+(SELF?'Vérifiez votre connexion Internet puis rechargez la page.':'Ouvrez ce lien en étant connecté à votre compte Claude, avec un accès à la présentation.')+'</small></div>';return}
+    const sp=scene&&scene.presence||null;
+    if(!sp){if(lastKey==='wait'&&!force)return;lastKey='wait';M.innerHTML='<div class="att"><span>📡</span>En attente de la présentation…</div>';return}
+    const s=+sp.s,T=TY[s];const key=s+'|'+(T&&T.t==='quiz'?sp.q+'|'+sp.open:'');
+    if(key===lastKey&&!force){if(T&&T.t==='qa')updList(sp.qa,String(s));return}lastKey=key;M.onclick=null;
+    if(!T){M.innerHTML='<div class="att"><span>👀</span>Regardez l\'écran.<br>La prochaine question arrive ici toute seule.</div>';return}
+    const K=String(s);
+    if(T.t==='vote'){M.innerHTML=`<p class="k">VOTE</p><h1>${esc(T.q)}</h1>`+T.o.map(([k,t])=>`<button class="ch ${A[K]===k?'sel':''}" data-k="${esc(k)}"><b>${esc(k)}</b>${esc(t)}</button>`).join('')+'<p class="ok"></p>';
+      M.onclick=e=>{const b=e.target.closest('.ch');if(!b)return;A[K]=b.dataset.k;$$('.ch',M).forEach(x=>x.classList.toggle('sel',x===b));send();ok("Vote enregistré. Vous pouvez changer d'avis.")}}
+    else if(T.t==='sondage'){M.innerHTML=`<p class="k">SONDAGE</p><h1>${esc(T.q)}</h1>`+T.o.map((t,i)=>`<button class="ch ${A[K]===i?'sel':''}" data-i="${i}">${esc(t)}</button>`).join('')+'<p class="ok"></p>';
+      M.onclick=e=>{const b=e.target.closest('.ch');if(!b)return;A[K]=+b.dataset.i;$$('.ch',M).forEach(x=>x.classList.toggle('sel',x===b));send();ok('Vote enregistré.')}}
+    else if(T.t==='reac'){A[K]=A[K]||{};M.innerHTML=`<p class="k">RÉACTIONS</p><h1>${esc(T.q)}</h1><div class="em">`+em.map(e=>`<button data-e="${e}">${e}</button>`).join('')+'</div><p class="ok">Touchez autant que vous voulez.</p>';
+      M.onclick=e=>{const b=e.target.closest('button');if(!b)return;A[K][b.dataset.e]=(A[K][b.dataset.e]||0)+1;send()}}
+    else if(T.t==='nuage'){A[K]=A[K]||[];M.innerHTML=`<p class="k">NUAGE DE MOTS</p><h1>${esc(T.q)}</h1><input id="t-in" maxlength="20" placeholder="Un mot" autocomplete="off"><button class="go" id="t-ok">Envoyer</button><p class="ok"></p>`;
+      const go=()=>{const v=$('#t-in').value.trim().split(/\s+/)[0];if(!v)return;A[K]=[...A[K],v].slice(-5);$('#t-in').value='';send();ok('« '+v+' » est sur l\'écran ! ('+A[K].length+'/5)')};
+      $('#t-ok').onclick=go;$('#t-in').onkeydown=e=>{if(e.key==='Enter')go()}}
+    else if(T.t==='qa'){A[K]=A[K]||{q:[],up:[]};
+      M.innerHTML=`<p class="k">QUESTIONS</p><h1>${esc(T.q)}</h1><input id="t-in" maxlength="90" placeholder="Votre question" autocomplete="off"><button class="go" id="t-ok">Envoyer</button><p class="ok"></p><p class="k" style="margin:18px 0 8px">VOTEZ POUR LES QUESTIONS (▲)</p><div id="t-list"></div>`;
+      const go=()=>{const v=$('#t-in').value.trim();if(!v)return;A[K].q=[...A[K].q,v.slice(0,90)].slice(-3);$('#t-in').value='';send();ok("Question envoyée ! Elle apparaît sur l'écran.")};
+      $('#t-ok').onclick=go;$('#t-in').onkeydown=e=>{if(e.key==='Enter')go()};
+      M.onclick=e=>{const b=e.target.closest('.qq button');if(!b)return;const q=b.dataset.q,u=A[K].up;const i=u.indexOf(q);if(i<0)u.push(q);else u.splice(i,1);b.classList.toggle('sel',i<0);send();ok(i<0?'Vote ajouté.':'Vote retiré.')};
+      lastList='';updList(sp.qa,K)}
+    else if(T.t==='mur'){A[K]=A[K]||[];M.innerHTML=`<p class="k">LE MUR DES GALÈRES</p><h1>${esc(T.q)}</h1><p style="margin:-6px 0 14px;line-height:1.4">Une phrase, sans nommer personne. Elle s'affichera sur l'écran de la salle avec votre prénom.</p><input id="t-in" maxlength="110" placeholder="Ex. : On a tout fait la veille. Plus jamais sans planning." autocomplete="off"><button class="go" id="t-ok">Publier sur l'écran</button><p class="ok"></p>`;
+      const go=()=>{const v=$('#t-in').value.trim();if(!v)return;A[K]=[...A[K],{m:v.slice(0,110),k:Date.now()%1e9}].slice(-3);$('#t-in').value='';send();ok('Publié sur le grand écran !')};
+      $('#t-ok').onclick=go;$('#t-in').onkeydown=e=>{if(e.key==='Enter')go()}}
+    else if(T.t==='quiz'){const qn=+sp.q;const Q=QZ[qn];
+      if(!Q||!sp.open){M.innerHTML='<div class="att"><span>⏱️</span>'+(qn>=QZ.length?'Quiz terminé ! Regardez le classement.':Q?'Temps écoulé. Regardez l\'écran pour la réponse.':'Le quiz va commencer. Soyez prêt !')+'</div>';return}
+      if(!qzSeen[qn])qzSeen[qn]=Date.now();const mine=A.qz&&A.qz.i===qn?A.qz.c:-1;
+      M.innerHTML=`<p class="k">QUIZ · QUESTION ${qn+1} / ${QZ.length}</p><h1>${esc(Q.q)}</h1><div class="qz ${mine>=0?'done':''}">`+Q.o.map((o,i)=>`<button class="${mine===i?'sel':''}" data-i="${i}">${esc(o)}</button>`).join('')+'</div><p class="ok"></p>';
+      M.onclick=e=>{const b=e.target.closest('.qz button');if(!b||(A.qz&&A.qz.i===qn))return;const c=+b.dataset.i;A.qz={i:qn,c,t:Math.round(15-(Date.now()-qzSeen[qn])/1000)};b.classList.add('sel');M.querySelector('.qz').classList.add('done');send();ok('Réponse envoyée ! Plus vous êtes rapide, plus vous marquez.')}}
+  };
+  render();
+  (async()=>{room=await getRoom();if(!room){st(false,'hors ligne');render(true);return}
+    st(true,'connecté');send();
+    room.onConnection&&room.onConnection(c=>st(c,c?'connecté':'reconnexion…'));
+    room.onPeers(ch=>{let sc=null;for(const p of ch.peers){if(p.presence&&p.presence.role==='scene'&&!p.sameTab&&(!sc||p.updatedAt>sc.updatedAt))sc=p}scene=sc;if(sc&&sc.presence.ep!==undefined&&sc.presence.ep!==myEp){const first=myEp===null;myEp=sc.presence.ep;if(!first){for(const k in A)delete A[k];qzSeen={};lastKey=''}send()}render()});
+  })();
+}
+
+/* musiques d'ouverture et de fin */
+const mkAud=src=>{try{const a=new Audio(src);a.loop=true;a.preload='auto';a.volume=0;return a}catch(e){return null}};
+const AUD={intro:mkAud('intro.mp3'),fin:mkAud('fin.mp3')};const FADE={};
+const fadeTo=(k,v,ms,then)=>{const a=AUD[k];if(!a)return;clearInterval(FADE[k]);const v0=a.volume,t0=Date.now();FADE[k]=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,v0+(v-v0)*p));if(p>=1){clearInterval(FADE[k]);then&&then()}},40)};
+const LBL={intro:["♪ Lancer la musique d'ouverture",'intro-btn'],fin:['♪ Lancer la musique de fin','outro-btn']};
+const musStop=k=>{const a=AUD[k];const b=document.getElementById(LBL[k][1]);if(b){b.classList.remove('on');b.textContent=LBL[k][0]}if(!a||a.paused)return;fadeTo(k,0,900,()=>a.pause())};
+const musPlay=k=>{const a=AUD[k];if(!a)return;const b=document.getElementById(LBL[k][1]);
+  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(b)b.textContent='♪ Musique indisponible'});fadeTo(k,.9,1500);if(b){b.classList.add('on');b.textContent='♪ Couper la musique'}};
+$('#intro-btn').onclick=e=>{e.stopPropagation();(AUD.intro&&!AUD.intro.paused&&AUD.intro.volume>0.05)?musStop('intro'):musPlay('intro')};
+window.__introStop=()=>musStop('intro');
+$('#outro-btn').onclick=e=>{e.stopPropagation();(AUD.fin&&!AUD.fin.paused&&AUD.fin.volume>0.05)?musStop('fin'):musPlay('fin')};
+window.__outroStop=()=>musStop('fin');
+
+/* départ */
+if(!isTel){const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h,!isNaN(h)&&h>0)}
+addEventListener('hashchange',()=>{if(isTel)return;const n=parseInt(location.hash.slice(1));if(!isNaN(n)&&n!==cur)show(n,true)});
+}
+</script>
+</body>
+</html>

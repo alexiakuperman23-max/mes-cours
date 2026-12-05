@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="relais" content="1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faire grandir une équipe</title>
+<link rel="stylesheet" href="deck.css">
+<script>
+window.addEventListener('error',function(e){try{var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99;background:#b00020;color:#fff;font:14px monospace;padding:10px 14px;border-radius:10px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}d.textContent+='Erreur : '+e.message+' (ligne '+e.lineno+':'+e.colno+')\n'}catch(x){}});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div id="haut"><span><span class="pt"></span><b>FAIRE GRANDIR UNE ÉQUIPE</b> · <i id="partie">Ouverture</i></span><span id="pos">1 / 1</span></div>
+<div id="stage"><div id="deck">
+
+<section class="slide cover" data-p="Ouverture" data-t="Couverture">
+  <svg class="ecrans" viewBox="0 0 720 620" aria-hidden="true">
+    <rect x="100" y="30" width="600" height="360" rx="22" fill="#121219" stroke="#FFD84D" stroke-opacity=".5" stroke-width="3"/>
+    <g font-family="Menlo,monospace" font-size="17" font-weight="700" fill="#FFD84D"><text x="135" y="72">À FAIRE</text><text x="335" y="72">EN COURS</text><text x="535" y="72">FAIT</text></g>
+    <g fill="#1d1d29" stroke="#34344a" stroke-width="2">
+      <rect x="130" y="90" width="170" height="66" rx="10"/><rect x="130" y="168" width="170" height="66" rx="10"/><rect x="130" y="246" width="170" height="66" rx="10"/>
+      <rect x="330" y="90" width="170" height="66" rx="10" stroke="#FF5A4F" stroke-width="3"/><rect x="330" y="168" width="170" height="66" rx="10"/>
+      <rect x="530" y="90" width="150" height="66" rx="10"/><rect x="530" y="168" width="150" height="66" rx="10"/><rect x="530" y="246" width="150" height="66" rx="10"/>
+    </g>
+    <g fill="#fff" opacity=".85"><rect x="145" y="108" width="110" height="9" rx="4"/><rect x="145" y="186" width="80" height="9" rx="4"/><rect x="145" y="264" width="120" height="9" rx="4"/><rect x="345" y="108" width="120" height="9" rx="4"/><rect x="345" y="186" width="90" height="9" rx="4"/><rect x="545" y="108" width="90" height="9" rx="4"/><rect x="545" y="186" width="110" height="9" rx="4"/><rect x="545" y="264" width="70" height="9" rx="4"/></g>
+    <g><circle cx="275" cy="137" r="11" fill="#3BD98A"/><circle cx="475" cy="137" r="11" fill="#FFD84D"/><circle cx="475" cy="215" r="11" fill="#5AA9FF"/><circle cx="655" cy="137" r="11" fill="#FF5A4F"/></g>
+    <rect x="30" y="300" width="190" height="300" rx="30" fill="#101016" stroke="#2a2a36" stroke-width="8"/>
+    <rect x="54" y="340" width="142" height="80" rx="10" fill="#1d1d29" stroke="#FFD84D" stroke-width="3"/>
+    <rect x="54" y="432" width="66" height="60" rx="10" fill="#1d1d29" stroke="#34344a" stroke-width="3"/><rect x="130" y="432" width="66" height="60" rx="10" fill="#1d1d29" stroke="#34344a" stroke-width="3"/>
+    <rect x="54" y="530" width="142" height="40" rx="10" fill="#FF5A4F"/>
+    <g transform="translate(470 470)"><circle cx="0" cy="0" r="46" fill="#FFD84D"/><circle cx="80" cy="20" r="40" fill="#3BD98A"/><circle cx="150" cy="-10" r="44" fill="#5AA9FF"/><circle cx="60" cy="95" r="38" fill="#FF5A4F"/></g>
+  </svg>
+  <div class="in">
+    <p class="kick">LUNDI · MANAGEMENT D'ÉQUIPE &amp; RH</p>
+    <h1>Faire grandir une équipe</h1>
+    <p class="lead" style="color:var(--sous);max-width:820px">Piloter, manager, recruter. Et en fin de journée, une mission.</p>
+    <div><button class="btn intro-btn" id="intro-btn">♪ Lancer la musique d'ouverture</button></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Ouverture" data-t="Avant de commencer : on teste">
+  <div class="in">
+    <p class="kick">Avant de commencer <span class="tag j">Interaction</span></p>
+    <h2 class="moyen">Ce cours se vit, il ne se regarde pas.</h2>
+    <div class="qrin" style="margin-top:0"><div class="qrbox qr-auto"></div><p style="font-size:24px"><b>Scannez avec votre téléphone et entrez votre prénom.</b><br>Votes, quiz, tests et nuages de mots s'afficheront tout seuls. Premier essai : envoyez une réaction.</p></div>
+    <div class="ix" data-id="reac"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Ouverture" data-t="Le programme de la journée">
+  <div class="in">
+    <p class="kick">Le programme <span class="tag">Horaires indicatifs</span></p>
+    <h2 class="moyen">Cinq modules, une mission</h2>
+    <div class="horaire">
+      <b>9h00</b><span>Ouverture<small>On fait connaissance, on teste les téléphones.</small></span>
+      <b>9h30</b><span>Module 1 · Piloter, juste ce qu'il faut<small>Méthodes, rôles, RACI, rituels, la vie d'une équipe.</small></span>
+      <b>10h45</b><span>Module 2 · Le leadership<small>Six styles, la sécurité psychologique, un test, des jeux de rôle.</small></span>
+      <b>13h45</b><span>Module 3 · Manager au quotidien<small>Le bon style pour chacun, déléguer, motiver, le feedback, les conflits.</small></span>
+      <b>15h30</b><span>Module 4 · Recruter<small>Fiche de poste, biais, cadre légal, entretien STAR, intégration.</small></span>
+      <b>16h45</b><span>Module 5 · Votre mission<small>Un client, une équipe, un comité à convaincre mercredi.</small></span>
+    </div>
+    <p class="note">Un quiz à la fin de chaque module. Les points s'additionnent : podium à 17h30.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Ouverture" data-t="Vote : avez-vous déjà encadré ?">
+  <div class="in">
+    <p class="kick">Pour commencer <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="encadre"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Ouverture" data-t="Nuage : une équipe qui marche">
+  <div class="in">
+    <p class="kick">Nuage de mots <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="nuage-equipe"></div>
+  </div>
+</section>
+
+<section class="slide chap" data-p="Module 1 · Piloter" data-t="Module 1 · Piloter, juste ce qu'il faut" data-ch="1">
+  <span class="gros">1</span>
+  <div class="in"><p class="kick">Module 1 · ≈ 1 h 15</p><h2>Piloter, juste ce qu'il faut</h2><p class="lead">Avant de manager des personnes, il faut savoir où l'on va, qui fait quoi, et à quel rythme.</p></div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="rouge" data-t="À l'oral : votre dernier projet de groupe">
+  <div class="in">
+    <p class="kick">À l'oral <span class="tag">À vous</span></p>
+    <p class="question">Votre dernier projet de groupe : qu'est-ce qui a coincé ?</p>
+    <p class="question petit pas">Et ce qui a coincé, c'était le design… ou l'organisation ?</p>
+    <div class="reponse pas"><b>À retenir</b><span>Les projets échouent rarement à cause d'une maquette. Ils échouent parce que personne ne sait qui fait quoi, pour quand, ni ce qui compte vraiment.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="rouge" data-t="Un projet, c'est quoi ?">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2>Un projet, c'est quoi ?</h2>
+    <p class="def">Un effort <mark>limité dans le temps</mark>, avec des <mark>ressources limitées</mark>, pour produire <mark>un résultat unique</mark> : une appli, un parcours, un service.</p>
+    <div class="grille pas" style="--c:3">
+      <div class="carte"><span class="n">LE PÉRIMÈTRE</span><h3>Quoi ?</h3><p>Ce qu'on livre, et surtout ce qu'on ne livre pas.</p></div>
+      <div class="carte"><span class="n">LE DÉLAI</span><h3>Quand ?</h3><p>La date de rendu et les étapes intermédiaires (les jalons).</p></div>
+      <div class="carte"><span class="n">LE COÛT</span><h3>Combien ?</h3><p>Le budget, qui dépend surtout du temps passé par l'équipe.</p></div>
+    </div>
+    <p class="note pas">Le triangle du projet : si l'un bouge, les deux autres bougent aussi. Plus de fonctions dans le même délai ? Il faudra plus de monde, donc plus de budget, ou réduire le périmètre.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="rouge" data-t="Le cycle d'un projet UX">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2 class="moyen">Les six étapes d'un projet UX</h2>
+    <div class="frise">
+      <div class="pas"><span class="h">01</span><h3>Le cadrage</h3><p>Objectif, cible, périmètre, budget. On l'écrit, on le fait valider.</p></div>
+      <div class="pas"><span class="h">02</span><h3>La recherche</h3><p>Entretiens, observation, benchmark. On comprend avant de dessiner.</p></div>
+      <div class="pas"><span class="h">03</span><h3>L'idéation</h3><p>Personas, parcours, ateliers. Beaucoup d'idées, puis un choix.</p></div>
+      <div class="pas"><span class="h">04</span><h3>Le prototype</h3><p>Wireframes, puis maquettes cliquables.</p></div>
+      <div class="pas"><span class="h">05</span><h3>Les tests</h3><p>Cinq utilisateurs suffisent pour voir les gros problèmes.</p></div>
+      <div class="pas"><span class="h">06</span><h3>La livraison</h3><p>Specs, design system, suivi du dev. Et on mesure.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le piège</b><span>Couper la recherche et les tests « pour gagner du temps ». C'est là qu'on évite de construire la mauvaise chose.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="rouge" data-t="Trois façons de piloter">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2>Trois façons de piloter</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte pas j"><span class="n">01</span><h3>Le cycle en V</h3><p>Tout est défini au départ, puis on enchaîne les étapes, une seule fois. Rassurant, mais rigide.</p><p class="ex">Quand : besoin très clair, peu de changements, contraintes réglementaires.</p></div>
+      <div class="carte pas r"><span class="n">02</span><h3>L'agile (Scrum)</h3><p>Le projet avance par sprints de 1 à 3 semaines. À chaque fin de sprint, on montre, on corrige, on repriorise.</p><p class="ex">Quand : besoin flou, client disponible, produit qui évolue.</p></div>
+      <div class="carte pas v"><span class="n">03</span><h3>Le design sprint</h3><p>Cinq jours pour passer d'une question à un prototype testé par de vrais utilisateurs.</p><p class="ex">Quand : une grosse question à trancher vite, avant d'investir.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-c="rouge" data-p="Module 1 · Piloter" data-t="Vote : quelle méthode ?">
+  <div class="in">
+    <p class="kick">Vote <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="methode"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="rouge" data-t="Les rôles d'une équipe UX">
+  <div class="in">
+    <p class="kick">L'équipe</p>
+    <h2 class="moyen">Les rôles d'une équipe UX</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><span class="n">PILOTE</span><h3>Chef de projet / Product owner</h3><p>Tient le planning, priorise, fait le lien avec le client.</p></div>
+      <div class="carte mini pas"><span class="n">COMPRENDRE</span><h3>UX researcher</h3><p>Mène les entretiens et les tests, fait parler les utilisateurs.</p></div>
+      <div class="carte mini pas"><span class="n">CONCEVOIR</span><h3>UX / UI designer</h3><p>Parcours, wireframes, maquettes, design system.</p></div>
+      <div class="carte mini pas"><span class="n">ÉCRIRE</span><h3>UX writer</h3><p>Les mots de l'interface : boutons, messages d'erreur, onboarding.</p></div>
+      <div class="carte mini pas"><span class="n">CONSTRUIRE</span><h3>Développeur front</h3><p>Dit ce qui est faisable, et à quel prix.</p></div>
+      <div class="carte mini j pas"><span class="n">PRÉSENTER</span><h3>Responsable du pitch</h3><p>Construit l'histoire et l'oral. Mercredi, ce rôle comptera.</p></div>
+    </div>
+    <p class="note pas">Dans une petite équipe, chacun porte deux casquettes. L'important : que chaque rôle ait un nom à côté.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="rouge" data-t="La matrice RACI">
+  <div class="in">
+    <p class="kick">Exemple <span class="tag v">Tâche : les maquettes finales</span></p>
+    <h2 class="moyen">La matrice RACI : qui fait quoi, vraiment ?</h2>
+    <div class="raci">
+      <div class="pas"><span class="l">R</span><h3>Réalise</h3><p>Fait le travail. Il peut y en avoir plusieurs.</p><span class="qui">Le ou la UI designer</span></div>
+      <div class="pas"><span class="l">A</span><h3>Approuve</h3><p>Valide et rend des comptes. Toujours une seule personne.</p><span class="qui">Le chef de projet</span></div>
+      <div class="pas"><span class="l">C</span><h3>Consulté</h3><p>Donne son avis avant la décision.</p><span class="qui">UX researcher, développeur</span></div>
+      <div class="pas"><span class="l">I</span><h3>Informé</h3><p>Est prévenu une fois que c'est fait.</p><span class="qui">Le client, en revue de sprint</span></div>
+    </div>
+    <div class="reponse pas"><b>La règle</b><span>Un seul A par tâche. Deux personnes qui « valident », c'est personne qui décide.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rouge" data-p="Module 1 · Piloter" data-t="Vote : le RACI qui cloche">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="raci"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="rouge" data-t="Les rituels de l'équipe">
+  <div class="in">
+    <p class="kick">Organisation</p>
+    <h2 class="moyen">Les rituels qui font tenir une équipe</h2>
+    <div class="temps">
+      <div class="pas" style="--c:var(--sous)"><h3>Au lancement</h3><ul><li>Le kick-off avec le client</li><li>Les rôles et le RACI</li><li>Les règles de l'équipe : horaires, outils, délais de réponse</li></ul></div>
+      <div class="pas" style="--c:#fff"><h3>Chaque semaine</h3><ul><li>Un point de 15 minutes : fait, à faire, bloqué</li><li>Le kanban mis à jour</li><li>Une démo au client</li></ul></div>
+      <div class="pas" style="--c:#7DF0FF"><h3>À la fin</h3><ul><li>La rétro : on garde, on arrête, on essaie</li><li>Le bilan avec le client</li><li>Merci à l'équipe, nommément</li></ul></div>
+    </div>
+    <div class="reponse pas"><b>Le principe</b><span>Un rituel court et tenu vaut mieux qu'une grande réunion annulée une fois sur deux.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rouge" data-p="Module 1 · Piloter" data-t="Les quatre étapes d'une équipe">
+  <div class="in">
+    <p class="kick">Théorie <span class="tag v">Le modèle de Tuckman</span></p>
+    <h2 class="moyen">Toute équipe passe par quatre étapes</h2>
+    <div class="frise" style="--f:4">
+      <div class="pas"><span class="h">FORMING</span><h3>On se découvre</h3><p>Tout le monde est poli, prudent, un peu perdu.</p><p style="color:var(--sous);margin-top:8px">Le manager : donne le cadre, les rôles, les règles.</p></div>
+      <div class="pas"><span class="h">STORMING</span><h3>Ça frotte</h3><p>Désaccords, tensions, luttes d'influence.</p><p style="color:var(--sous);margin-top:8px">Le manager : fait parler, arbitre, ne fuit pas.</p></div>
+      <div class="pas"><span class="h">NORMING</span><h3>On s'accorde</h3><p>L'équipe trouve son rythme et ses habitudes.</p><p style="color:var(--sous);margin-top:8px">Le manager : s'efface un peu, consolide.</p></div>
+      <div class="pas"><span class="h">PERFORMING</span><h3>Ça roule</h3><p>Autonomie, confiance, efficacité.</p><p style="color:var(--sous);margin-top:8px">Le manager : délègue et protège l'équipe.</p></div>
+    </div>
+    <p class="note pas">Bruce Tuckman, 1965. Une cinquième étape, la séparation, a été ajoutée en 1977 : on clôt le projet et on se dit merci.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="rouge" data-p="Module 1 · Piloter" data-t="Vote : quelle étape ?">
+  <div class="in">
+    <p class="kick">Vote <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="tuckman"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rouge" data-p="Module 1 · Piloter" data-t="Vote : la demande de dernière minute">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="derniere"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-c="orange" data-t="Cas réel : HealthCare.gov">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#1B1FA8"><span class="fmt">Pilotage</span><b class="date">Octobre 2013</b><h3>HealthCare.gov</h3><p class="titre">Le site de l'assurance santé américaine</p><div class="big">6</div><p class="bl">personnes ont réussi à s'inscrire le premier jour, selon les notes de la « war room » rendues publiques par le Congrès</p></div>
+    <div class="detail">
+      <p class="kick">Cas réel</p>
+      <h2 class="petit">Un lancement national qui s'effondre le jour J</h2>
+      <div class="bloc pas"><b>Ce qui s'est passé</b><p>De nombreux prestataires travaillent chacun sur leur morceau. Les tests de l'ensemble arrivent très tard, et le site ne tient pas la charge à l'ouverture. Le lendemain soir, on estime à 40 000 le nombre de personnes en salle d'attente virtuelle.</p></div>
+      <div class="bloc pas"><b>Le sauvetage</b><p>Une petite équipe resserrée reprend le projet : un responsable clair, un point quotidien, des priorités tranchées. Le site fonctionne correctement quelques semaines plus tard.</p></div>
+      <div class="reponse pas"><b>La leçon</b><span>Sans pilote unique ni tests de bout en bout, les bonnes équipes produisent quand même un échec.</span></div>
+      <a class="video" href="https://www.youtube.com/results?search_query=healthcare.gov+launch+failure+explained" target="_blank" rel="noopener">▶ Chercher des vidéos sur YouTube</a>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-c="rouge" data-p="Module 1 · Piloter" data-t="Quiz du module 1">
+  <div class="in">
+    <p class="kick">Quiz chronométré <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="quiz1"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 1 · Piloter" data-t="Pause">
+  <div class="in" style="align-items:center;text-align:center">
+    <p class="kick">Pause · 15 minutes</p>
+    <h2>900</h2>
+    <div class="chrono" data-s="On se retrouve dans un quart d'heure." data-music="1"></div>
+    <div class="ctl"><span>Touchez le chrono pour lancer le temps et la musique.</span><button class="btn att-son">Musique : activée</button></div>
+  </div>
+</section>
+
+<section class="slide chap" data-p="Module 2 · Le leadership" data-t="Module 2 · Le leadership" data-ch="1">
+  <span class="gros">2</span>
+  <div class="in"><p class="kick">Module 2 · ≈ 1 h 45</p><h2>Le leadership</h2><p class="lead">Personne ne suit un planning. On suit une personne qui donne envie d'y aller.</p></div>
+</section>
+
+<section class="slide" data-p="Module 2 · Le leadership" data-c="sarcelle" data-t="À l'oral : le meilleur chef que vous avez eu">
+  <div class="in">
+    <p class="kick">À l'oral <span class="tag">À vous</span></p>
+    <p class="question">Le meilleur ou la meilleure responsable que vous avez eu : en stage, au travail, au sport, dans une asso. Que faisait cette personne ?</p>
+    <p class="question petit pas">Et le pire : qu'est-ce qui ne marchait pas ?</p>
+    <div class="reponse pas"><b>À retenir</b><span>On se souvient rarement de ses compétences techniques. On se souvient de comment on se sentait dans son équipe.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Nuage : un bon leader">
+  <div class="in">
+    <p class="kick">Nuage de mots <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="nuage-leader"></div><p class="astuce"><b>OBSERVEZ</b><span>Les mots qui ressortent parlent rarement d'autorité. Ils parlent d'écoute, de confiance, d'exemple.</span></p>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 2 · Le leadership" data-c="sarcelle" data-t="Manager ou leader ?">
+  <div class="in">
+    <p class="kick">Théorie</p>
+    <h2>Manager ou leader ?</h2>
+    <div class="vs">
+      <div class="pas" style="border:3px solid rgba(255,255,255,.6)"><b>LE MANAGEMENT</b><p>Organiser le travail : fixer les objectifs, répartir, suivre, arbitrer. C'est un rôle, souvent donné par un titre.</p></div>
+      <div class="pas oui"><b>LE LEADERSHIP</b><p>Donner envie de suivre : une direction claire, de la confiance, l'exemple. Ça ne dépend d'aucun titre.</p></div>
+    </div>
+    <p class="def pas">Dans une équipe de quatre étudiants, il n'y a pas de chef officiel. <mark>Le leadership, chacun peut le prendre</mark>, sur son sujet.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Vidéo : le premier suiveur">
+  <div class="in"><div class="vid-g">
+    <a class="lecteur" style="--v1:#3BD98A;--v2:#FFD84D" href="https://www.ted.com/talks/derek_sivers_how_to_start_a_movement?subtitle=fr" target="_blank" rel="noopener"><span class="play">▶</span><b>How to start a movement</b><i>Derek Sivers · TED 2010</i><small>S’ouvre dans un nouvel onglet · sous-titres en français</small></a>
+    <div class="detail">
+      <p class="kick">Vidéo <span class="tag j">≈ 3 min</span></p>
+      <h2 class="petit">Un homme danse seul sur une pelouse. Trois minutes plus tard, c'est une foule.</h2>
+      <div class="bloc pas"><b>Pendant la vidéo, observez</b><p>À quel moment exact tout bascule ? Et grâce à qui ?</p></div>
+      <div class="reponse pas"><b>Après</b><span>Le leader est-il celui qui ose danser seul, ou celui qui le rejoint en premier ?</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Vote : le premier suiveur">
+  <div class="in">
+    <p class="kick">Après la vidéo <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="sivers"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Test : quel leader êtes-vous ?">
+  <div class="in">
+    <p class="kick">Test · sur vos téléphones <span class="tag j">6 questions</span></p>
+    <h2 class="moyen">Quel leader êtes-vous ?</h2>
+    <div class="ix" data-id="test-leader"></div>
+    <p class="note">Un jeu pour se situer, pas un diagnostic. Chacun a un style naturel, et peut apprendre les autres.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Les six styles de leadership">
+  <div class="in">
+    <p class="kick">Théorie <span class="tag v">Daniel Goleman</span></p>
+    <h2 class="moyen">Six styles de leadership, et quand les utiliser</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><span class="n">DIRECTIF · « FAITES CE QUE JE DIS »</span><p>Pour une crise, quand il faut agir tout de suite.</p><p class="ex">Risque : étouffe l'équipe s'il dure.</p></div>
+      <div class="carte mini pas j"><span class="n">VISIONNAIRE · « VENEZ AVEC MOI »</span><p>Quand l'équipe a besoin d'un cap clair.</p><p class="ex">Le plus souvent positif sur le climat.</p></div>
+      <div class="carte mini pas"><span class="n">AFFILIATIF · « LES GENS D'ABORD »</span><p>Après un conflit, pour réparer la confiance.</p><p class="ex">Risque : éviter les sujets qui fâchent.</p></div>
+      <div class="carte mini pas"><span class="n">PARTICIPATIF · « QU'EN PENSEZ-VOUS ? »</span><p>Quand on a besoin de l'adhésion et des idées de tous.</p><p class="ex">Risque : des réunions sans fin.</p></div>
+      <div class="carte mini pas"><span class="n">CHEF DE FILE · « FAITES COMME MOI »</span><p>Avec une équipe experte et très motivée.</p><p class="ex">Risque : épuise tout le monde.</p></div>
+      <div class="carte mini pas v"><span class="n">COACH · « ESSAYEZ ÇA »</span><p>Pour faire progresser quelqu'un sur la durée.</p><p class="ex">Inutile si la personne ne veut pas progresser.</p></div>
+    </div>
+    <p class="note pas">Daniel Goleman, « Leadership That Gets Results », Harvard Business Review, 2000. Les leaders les plus efficaces en utilisent plusieurs, et changent selon la situation.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Vote : le style de crise">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="style-crise"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Vidéo : pourquoi les bons leaders rassurent">
+  <div class="in"><div class="vid-g">
+    <a class="lecteur" style="--v1:#5AA9FF;--v2:#FF4F8B" href="https://www.ted.com/talks/simon_sinek_why_good_leaders_make_you_feel_safe?subtitle=fr" target="_blank" rel="noopener"><span class="play">▶</span><b>Why good leaders make you feel safe</b><i>Simon Sinek · TED 2014</i><small>S’ouvre dans un nouvel onglet · sous-titres en français</small></a>
+    <div class="detail">
+      <p class="kick">Vidéo <span class="tag j">≈ 12 min</span></p>
+      <h2 class="petit">Un bon leader, c'est d'abord quelqu'un auprès de qui on se sent en sécurité</h2>
+      <div class="bloc pas"><b>Pendant la vidéo, observez</b><p>Ce que le leader « sacrifie » pour son équipe, et ce que l'équipe lui rend.</p></div>
+      <div class="reponse pas"><b>Après</b><span>Dans votre dernier projet, qui vous a fait sentir en sécurité ? Qu'a-t-il ou elle fait, concrètement ?</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="La sécurité psychologique">
+  <div class="in">
+    <p class="kick">Théorie <span class="tag v">Amy Edmondson</span></p>
+    <h2 class="moyen">La sécurité psychologique : oser, sans risque d'être jugé</h2>
+    <p class="def">La conviction partagée que, dans cette équipe, on peut <mark>prendre un risque relationnel</mark> sans être puni ou humilié.</p>
+    <div class="grille pas" style="--c:4">
+      <div class="carte mini"><h3>Oser demander</h3><p>« Je n'ai pas compris, tu peux réexpliquer ? »</p></div>
+      <div class="carte mini"><h3>Oser se tromper</h3><p>« C'est moi qui ai fait l'erreur, je corrige. »</p></div>
+      <div class="carte mini"><h3>Oser proposer</h3><p>« J'ai une idée bizarre, mais écoutez. »</p></div>
+      <div class="carte mini"><h3>Oser contredire</h3><p>« Je ne suis pas d'accord, et voici pourquoi. »</p></div>
+    </div>
+    <div class="reponse pas"><b>Ce que fait le leader</b><span>Il parle de ses propres erreurs en premier, remercie pour les mauvaises nouvelles, et pose des questions plutôt que des verdicts.</span></div>
+    <p class="note pas">Amy Edmondson, professeure à Harvard, a décrit ce concept dans une étude sur des équipes de travail en 1999.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Vidéo : bâtir un lieu de travail sûr">
+  <div class="in"><div class="vid-g">
+    <a class="lecteur" style="--v1:#FFD84D;--v2:#3BD98A" href="https://www.youtube.com/watch?v=LhoLuui9gX8" target="_blank" rel="noopener"><span class="play">▶</span><b>Building a psychologically safe workplace</b><i>Amy Edmondson · TEDxHGSE</i><small>S’ouvre sur YouTube · activez les sous-titres</small></a>
+    <div class="detail">
+      <p class="kick">Vidéo <span class="tag j">≈ 11 min</span></p>
+      <h2 class="petit">Celle qui a inventé le terme explique pourquoi on se tait au travail</h2>
+      <div class="bloc pas"><b>Pendant la vidéo, observez</b><p>L'histoire de l'infirmière de nuit au début : pourquoi n'ose-t-elle pas appeler le médecin ?</p></div>
+      <div class="reponse pas"><b>Après</b><span>Qu'est-ce qui, dans votre équipe Halo, pourrait empêcher quelqu'un de dire « je crois qu'on se trompe » ?</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-p="Module 2 · Le leadership" data-c="orange" data-t="Cas réel : Google, projet Aristote">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#0A8A8F"><span class="fmt">Management</span><b class="date">À partir de 2012</b><h3>Google</h3><p class="titre">Le projet Aristote</p><div class="big">180</div><p class="bl">équipes étudiées pendant deux ans (115 en ingénierie, 65 en vente), sur 250 critères</p></div>
+    <div class="detail">
+      <p class="kick">Cas réel</p>
+      <h2 class="petit">Ce n'est pas qui est dans l'équipe, c'est comment elle fonctionne</h2>
+      <div class="bloc pas"><b>La question</b><p>Google pensait que réunir les meilleurs profils suffisait. Ses chercheurs ont comparé des équipes très performantes et d'autres moins.</p></div>
+      <div class="bloc pas"><b>Le résultat</b><p>Le premier facteur : la sécurité psychologique. Dans les meilleures équipes, on ose poser une question, dire « je me suis trompé » ou proposer une idée bancale sans risque d'être jugé.</p></div>
+      <div class="reponse pas"><b>La leçon</b><span>Le rôle du manager, c'est d'abord de créer ce climat. Le talent suit.</span></div>
+      <a class="video" href="https://www.youtube.com/results?search_query=Google+Project+Aristotle+psychological+safety" target="_blank" rel="noopener">▶ Chercher des vidéos sur YouTube</a>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Échelle : oser dire « je ne sais pas »">
+  <div class="in">
+    <p class="kick">Échelle <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="ose"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Jeu de rôle : le leader face à…">
+  <div class="in haut" style="gap:16px">
+    <p class="kick">Jeu de rôle · par deux · 3 minutes <span class="tag j">Tirage</span></p>
+    <h2 class="petit">L'un joue le leader, l'autre la personne concernée. Puis un binôme rejoue devant la salle.</h2>
+    <div class="ix" data-id="situations"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Chrono : 3 minutes">
+  <div class="in" style="align-items:center;text-align:center">
+    <p class="kick">À vous · par deux</p>
+    <h2>Trois minutes pour gérer la situation</h2>
+    <div class="chrono" data-s="180" data-music="1"></div>
+    <p class="lead">Le leader écoute d'abord, pose une question, puis propose une action concrète.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="sarcelle" data-p="Module 2 · Le leadership" data-t="Quiz du module 2">
+  <div class="in">
+    <p class="kick">Quiz chronométré <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="quiz2"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 2 · Le leadership" data-t="Déjeuner">
+  <div class="in" style="align-items:center;text-align:center">
+    <p class="kick">Pause déjeuner</p>
+    <h2>4500</h2>
+    <div class="chrono" data-s="Bon appétit. On reprend à 13h45." data-music="1"></div>
+    <div class="ctl"><span>Touchez le chrono pour lancer le temps et la musique.</span><button class="btn att-son">Musique : activée</button></div>
+  </div>
+</section>
+
+<section class="slide chap" data-p="Module 3 · Manager au quotidien" data-t="Module 3 · Manager au quotidien" data-ch="1">
+  <span class="gros">3</span>
+  <div class="in"><p class="kick">Module 3 · ≈ 1 h 30</p><h2>Manager au quotidien</h2><p class="lead">Le bon style pour chacun, déléguer, motiver, dire les choses, désamorcer les conflits.</p></div>
+</section>
+
+<section class="slide" data-p="Module 3 · Manager au quotidien" data-c="violet" data-t="Quatre styles de management">
+  <div class="in">
+    <p class="kick">Théorie <span class="tag v">Le management situationnel</span></p>
+    <h2 class="moyen">Un bon manager change de style selon la personne</h2>
+    <div class="grille" style="--c:4">
+      <div class="carte pas j"><span class="n">DIRIGER</span><h3>Débutant motivé</h3><p>Il veut bien faire mais ne sait pas encore comment.</p><p class="ex">Consignes précises, exemples, points fréquents.</p></div>
+      <div class="carte pas"><span class="n">ENTRAÎNER</span><h3>Débutant découragé</h3><p>Il a commencé, ça bloque, il doute.</p><p class="ex">Expliquer le pourquoi, encourager, rester proche.</p></div>
+      <div class="carte pas"><span class="n">SOUTENIR</span><h3>Compétent qui hésite</h3><p>Il sait faire, mais manque de confiance.</p><p class="ex">L'écouter, le faire décider, le valoriser.</p></div>
+      <div class="carte pas v"><span class="n">DÉLÉGUER</span><h3>Autonome et motivé</h3><p>Il maîtrise et il a envie.</p><p class="ex">Fixer le résultat attendu, puis le laisser faire.</p></div>
+    </div>
+    <p class="note pas">Modèle de Hersey et Blanchard. L'erreur la plus courante : déléguer à un débutant (il se noie) ou diriger un expert (il s'agace).</p>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Jeu : le bon style">
+  <div class="in">
+    <p class="kick">Jeu chronométré <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="quiz-style"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Déléguer : sept niveaux">
+  <div class="in">
+    <p class="kick">Théorie <span class="tag v">Le delegation poker</span></p>
+    <h2 class="moyen">Déléguer, ce n'est pas tout ou rien : il y a sept niveaux</h2>
+    <div class="opts compact"><div class="opt pas" style="cursor:default"><b>1</b><span>Dire : je décide et j’annonce</span></div><div class="opt pas" style="cursor:default"><b>2</b><span>Vendre : je décide et j’explique</span></div><div class="opt pas" style="cursor:default"><b>3</b><span>Consulter : je demande votre avis, puis je décide</span></div><div class="opt pas" style="cursor:default"><b>4</b><span>S’accorder : on décide ensemble</span></div><div class="opt pas" style="cursor:default"><b>5</b><span>Conseiller : vous décidez, après mon avis</span></div><div class="opt pas" style="cursor:default"><b>6</b><span>S’informer : vous décidez, puis vous me dites</span></div><div class="opt pas" style="cursor:default"><b>7</b><span>Déléguer : vous décidez, pas besoin de me dire</span></div></div>
+    <p class="note pas">D'après le « delegation poker » de Management 3.0, imaginé par Jurgen Appelo. La règle d'or : annoncer le niveau avant, pas après.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Delegation poker : la typographie">
+  <div class="in">
+    <p class="kick">Delegation poker · 1 <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="poker1"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Delegation poker : la date de démo">
+  <div class="in">
+    <p class="kick">Delegation poker · 2 <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="poker2"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Vidéo : le mystère de la motivation">
+  <div class="in"><div class="vid-g">
+    <a class="lecteur" style="--v1:#FF5A4F;--v2:#FFD84D" href="https://www.ted.com/talks/dan_pink_the_puzzle_of_motivation?subtitle=fr" target="_blank" rel="noopener"><span class="play">▶</span><b>The puzzle of motivation</b><i>Dan Pink · TEDGlobal 2009</i><small>S’ouvre dans un nouvel onglet · sous-titres en français</small></a>
+    <div class="detail">
+      <p class="kick">Vidéo <span class="tag j">≈ 18 min</span></p>
+      <h2 class="petit">Et si les primes rendaient parfois moins bon ?</h2>
+      <div class="bloc pas"><b>Pendant la vidéo, observez</b><p>L'expérience de la bougie : que se passe-t-il quand on promet de l'argent au groupe le plus rapide ?</p></div>
+      <div class="reponse pas"><b>Après</b><span>Les trois leviers qu'il propose. On les retrouve sur la slide suivante.</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Vote : la prime et la créativité">
+  <div class="in">
+    <p class="kick">Après la vidéo <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="pink"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 3 · Manager au quotidien" data-c="violet" data-t="Ce qui motive une équipe">
+  <div class="in">
+    <p class="kick">La motivation</p>
+    <h2 class="moyen">Ce qui motive vraiment une équipe</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte pas j"><span class="n">L'AUTONOMIE</span><h3>Choisir comment</h3><p>Donner l'objectif, laisser le chemin. Personne n'aime qu'on lui tienne le crayon.</p></div>
+      <div class="carte pas"><span class="n">LA MAÎTRISE</span><h3>Devenir meilleur</h3><p>Confier une tâche un peu au-dessus du niveau actuel, avec du soutien.</p></div>
+      <div class="carte pas v"><span class="n">LE SENS</span><h3>Savoir pourquoi</h3><p>Montrer l'utilisateur réel derrière la maquette. Faire écouter un entretien à toute l'équipe.</p></div>
+    </div>
+    <div class="reponse pas"><b>Et aussi</b><span>La reconnaissance. Un « merci, ton test a changé notre parcours » dit devant le client vaut plus qu'un long discours.</span></div>
+    <p class="note pas">Ces trois leviers viennent du livre « La vérité sur ce qui nous motive » de Daniel Pink.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Sondage : ce qui vous motive">
+  <div class="in">
+    <p class="kick">Sondage <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="motive"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 3 · Manager au quotidien" data-c="violet" data-t="Le feedback qui aide">
+  <div class="in">
+    <p class="kick">Communiquer <span class="tag v">Situation, comportement, impact</span></p>
+    <h2 class="moyen">Le feedback qui aide, au lieu de blesser</h2>
+    <div class="vs">
+      <div class="non pas"><b>CE QU'ON DIT SOUVENT</b><p>« Tes maquettes, c'est pas ouf. Et t'es jamais à l'heure. »</p></div>
+      <div class="oui pas"><b>CE QUI AIDE</b><p>« Mardi, en revue client (situation), les maquettes sont arrivées sans les écrans d'erreur (comportement). Le client a douté de notre sérieux (impact). On regarde ensemble comment les intégrer ? »</p></div>
+    </div>
+    <div class="grille pas" style="--c:3">
+      <div class="carte mini"><h3>Des faits</h3><p>Ce qu'on a vu, pas un jugement sur la personne.</p></div>
+      <div class="carte mini"><h3>Vite et en privé</h3><p>Le jour même, en tête-à-tête. Les félicitations, elles, peuvent se dire devant tout le monde.</p></div>
+      <div class="carte mini"><h3>Une suite</h3><p>Finir par une question ou une proposition, pas par un verdict.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Mur : réécrivez ce feedback">
+  <div class="in">
+    <p class="kick">Le mur <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="mur-feedback"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="orange" data-p="Module 3 · Manager au quotidien" data-t="Cas réel : le Braintrust de Pixar">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#1B1FA8"><span class="fmt">Feedback</span><b class="date">Depuis Toy Story</b><h3>Pixar</h3><p class="titre">Le Braintrust</p><div class="big">0</div><p class="bl">pouvoir de décision pour le Braintrust : c'est le réalisateur qui garde le dernier mot</p></div>
+    <div class="detail">
+      <p class="kick">Cas réel</p>
+      <h2 class="petit">Des retours très francs, et personne n'impose rien</h2>
+      <div class="bloc pas"><b>Le principe</b><p>Chez Pixar, un groupe de réalisateurs et de scénaristes expérimentés regarde régulièrement les films en cours de fabrication, et dit sans détour ce qui ne fonctionne pas.</p></div>
+      <div class="bloc pas"><b>La règle qui change tout</b><p>Le Braintrust n'a aucune autorité. Il critique le film, jamais la personne, et le réalisateur choisit ce qu'il garde.</p></div>
+      <div class="reponse pas"><b>La leçon</b><span>Un feedback franc marche quand il porte sur le travail, et quand celui qui le reçoit garde la main.</span></div>
+      <a class="video" href="https://www.youtube.com/results?search_query=Ed+Catmull+Pixar+Braintrust" target="_blank" rel="noopener">▶ Chercher des vidéos sur YouTube</a>
+    </div>
+  </div></div>
+  <p class="note" style="position:absolute;left:110px;bottom:62px;z-index:2">Source : Ed Catmull, cofondateur de Pixar, « Creativity, Inc. », 2014.</p>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Test : votre réflexe face au conflit">
+  <div class="in">
+    <p class="kick">Test · sur vos téléphones <span class="tag j">5 questions</span></p>
+    <h2 class="moyen">Face à un conflit, quel animal êtes-vous ?</h2>
+    <div class="ix" data-id="test-conflit"></div>
+    <p class="note">D'après les cinq styles de gestion des conflits décrits par David W. Johnson. Aucun n'est mauvais : le problème, c'est de n'en avoir qu'un.</p>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 3 · Manager au quotidien" data-c="violet" data-t="Gérer un conflit">
+  <div class="in">
+    <p class="kick">Gérer un conflit</p>
+    <h2 class="moyen">Cinq étapes pour désamorcer un conflit</h2>
+    <div class="opts">
+      <div class="opt pas" style="cursor:default"><b>1</b><span>Ne pas laisser traîner : un malaise de deux jours se règle, un malaise de deux semaines explose.</span></div>
+      <div class="opt pas" style="cursor:default"><b>2</b><span>Écouter chaque personne séparément, sans juger. Reformuler : « Si je comprends bien… »</span></div>
+      <div class="opt pas" style="cursor:default"><b>3</b><span>Séparer les faits des ressentis. « Tu ne fais rien » est un ressenti ; « deux tâches en retard » est un fait.</span></div>
+      <div class="opt pas" style="cursor:default"><b>4</b><span>Chercher le besoin derrière la position : reconnaissance, clarté, temps, autonomie.</span></div>
+      <div class="opt pas" style="cursor:default"><b>5</b><span>Se mettre d'accord sur une action concrète, et refaire un point une semaine après.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="La méthode DESC">
+  <div class="in">
+    <p class="kick">Dire un désaccord <span class="tag v">La méthode DESC</span></p>
+    <h2 class="moyen">Quatre temps pour dire ce qui ne va pas, sans attaquer</h2>
+    <div class="raci">
+      <div class="pas"><span class="l">D</span><h3>Décrire</h3><p>Les faits, rien que les faits.</p><span class="qui">« Les écrans prévus mardi sont arrivés jeudi. »</span></div>
+      <div class="pas"><span class="l">E</span><h3>Exprimer</h3><p>Ce que ça vous fait, en « je ».</p><span class="qui">« Je me suis retrouvée sans rien à montrer au client. »</span></div>
+      <div class="pas"><span class="l">S</span><h3>Spécifier</h3><p>Ce que vous demandez, concrètement.</p><span class="qui">« Préviens-moi la veille si ça glisse. »</span></div>
+      <div class="pas"><span class="l">C</span><h3>Conséquences</h3><p>Ce que ça va améliorer, pour tous.</p><span class="qui">« On pourra prévenir le client à temps. »</span></div>
+    </div>
+    <p class="note pas">Méthode décrite par Sharon et Gordon Bower dans « Asserting Yourself », 1976.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Vote : le membre qui décroche">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="decroche"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Le mur des galères">
+  <div class="in">
+    <p class="kick">Le mur <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="mur-galeres"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="violet" data-p="Module 3 · Manager au quotidien" data-t="Quiz du module 3">
+  <div class="in">
+    <p class="kick">Quiz chronométré <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="quiz3"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 3 · Manager au quotidien" data-t="Pause de l'après-midi">
+  <div class="in" style="align-items:center;text-align:center">
+    <p class="kick">Pause · 15 minutes</p>
+    <h2>900</h2>
+    <div class="chrono" data-s="Dernière ligne droite : recruter, puis la mission." data-music="1"></div>
+    <div class="ctl"><span>Touchez le chrono pour lancer le temps et la musique.</span><button class="btn att-son">Musique : activée</button></div>
+  </div>
+</section>
+
+<section class="slide chap" data-p="Module 4 · Recruter" data-t="Module 4 · Recruter" data-ch="1">
+  <span class="gros">4</span>
+  <div class="in"><p class="kick">Module 4 · ≈ 1 h 15</p><h2>Recruter</h2><p class="lead">Une équipe se construit aussi par les personnes qu'on fait entrer, et par la façon dont on les accueille.</p></div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="À l'oral : votre meilleur et votre pire entretien">
+  <div class="in">
+    <p class="kick">À l'oral <span class="tag">À vous</span></p>
+    <p class="question">Votre meilleur entretien, pour un stage, un job, une école : qu'est-ce qui l'a rendu agréable ?</p>
+    <p class="question petit pas">Et le pire : qu'est-ce qui vous a mis mal à l'aise ?</p>
+    <div class="reponse pas"><b>À retenir</b><span>Un entretien marche dans les deux sens : pendant que vous évaluez le candidat, il vous évalue aussi.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Vidéo : les super-poules">
+  <div class="in"><div class="vid-g">
+    <a class="lecteur" style="--v1:#E3206F;--v2:#FFD84D" href="https://www.ted.com/talks/margaret_heffernan_forget_the_pecking_order_at_work?subtitle=fr" target="_blank" rel="noopener"><span class="play">▶</span><b>Forget the pecking order at work</b><i>Margaret Heffernan · TEDWomen 2015</i><small>S’ouvre dans un nouvel onglet · sous-titres en français</small></a>
+    <div class="detail">
+      <p class="kick">Vidéo <span class="tag j">≈ 15 min</span></p>
+      <h2 class="petit">Recruter les meilleurs, un par un, fait-il une bonne équipe ?</h2>
+      <div class="bloc pas"><b>Pendant la vidéo, observez</b><p>L'expérience des poules au début : un groupe moyen contre un groupe de « super-poules ».</p></div>
+      <div class="reponse pas"><b>Après</b><span>Si vous ne deviez recruter que des « super-poules », que se passerait-il dans votre studio ?</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Vote : les super-poules">
+  <div class="in">
+    <p class="kick">Après la vidéo <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="heffernan"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 4 · Recruter" data-c="rose" data-t="Recruter : les six étapes">
+  <div class="in">
+    <p class="kick">Recruter</p>
+    <h2 class="moyen">Recruter un profil UX, en six étapes</h2>
+    <div class="frise">
+      <div class="pas"><span class="h">01</span><h3>Le besoin</h3><p>Quelle compétence manque vraiment à l'équipe ?</p></div>
+      <div class="pas"><span class="h">02</span><h3>La fiche de poste</h3><p>Missions, compétences clés, ce qu'on offre. Claire et honnête.</p></div>
+      <div class="pas"><span class="h">03</span><h3>Le sourcing</h3><p>LinkedIn, Welcome to the Jungle, Malt, écoles, cooptation.</p></div>
+      <div class="pas"><span class="h">04</span><h3>Le tri</h3><p>Le portfolio d'abord : la démarche, pas que les jolies images.</p></div>
+      <div class="pas"><span class="h">05</span><h3>L'entretien</h3><p>Questions sur des situations vécues, et un petit exercice.</p></div>
+      <div class="pas"><span class="h">06</span><h3>L'intégration</h3><p>Le premier jour, la première semaine, un référent.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le réflexe</b><span>On recrute pour un besoin de l'équipe, pas pour un CV impressionnant. Et le recrutement n'est fini qu'après une intégration réussie.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="La fiche de poste">
+  <div class="in">
+    <p class="kick">La fiche de poste</p>
+    <h2 class="moyen">Ce que contient une fiche de poste qui donne envie</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><span class="n">1 · LE CONTEXTE</span><p>L'équipe, le projet, pourquoi on recrute maintenant.</p></div>
+      <div class="carte mini pas"><span class="n">2 · LA MISSION</span><p>En une phrase : ce que la personne va changer.</p></div>
+      <div class="carte mini pas"><span class="n">3 · LES RESPONSABILITÉS</span><p>Cinq au maximum, concrètes.</p></div>
+      <div class="carte mini pas"><span class="n">4 · LES COMPÉTENCES</span><p>Peu d'indispensables, quelques bonus, clairement séparés.</p></div>
+      <div class="carte mini pas"><span class="n">5 · CE QU'ON OFFRE</span><p>Contrat, lieu, télétravail, rémunération ou fourchette.</p></div>
+      <div class="carte mini pas"><span class="n">6 · LE PROCESSUS</span><p>Les étapes du recrutement et les délais de réponse.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le piège</b><span>La liste de quinze compétences « indispensables ». Elle fait fuir de bons profils, souvent ceux qui doutent le plus d'eux.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Vote : quelle annonce ?">
+  <div class="in haut" style="gap:18px">
+    <p class="kick">Battle d'annonces · laquelle donne le plus envie de postuler ? <span class="tag j">Interaction</span></p>
+    <div class="battle">
+      <div class="mslide"><span class="k">A</span><h4>Recherche UX designer H/F</h4><ul><li>5 ans d'expérience minimum</li><li>Maîtrise de Figma, Sketch, Adobe XD, InVision, Axure</li><li>HTML, CSS, JavaScript, React</li><li>Autonome, rigoureux, force de proposition</li><li>Résistant au stress, disponible</li><li>Poste à pourvoir au plus vite</li></ul></div>
+      <div class="mslide"><span class="k">B</span><h4>Rejoins le studio qui refond l'appli de nos 200 000 cyclistes</h4><p style="font-size:11px;opacity:.6">Annonces inventées pour l'exercice</p><p>Tu mèneras les tests avec nos utilisateurs et tu dessineras les parcours de demain.</p><p><b>Indispensable :</b> un portfolio qui montre ta démarche.<br><b>Bonus :</b> tu as déjà animé un atelier.</p><p>CDI, Lyon, 2 jours de télétravail, 38 à 44 k€. Réponse sous 10 jours.</p></div>
+    </div>
+    <div class="ix" data-id="annonce"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Les biais du recruteur">
+  <div class="in">
+    <p class="kick">Les pièges <span class="tag v">Biais cognitifs</span></p>
+    <h2 class="moyen">Cinq biais qui faussent un recrutement</h2>
+    <div class="grille" style="--c:5">
+      <div class="carte mini pas j"><span class="n">L'EFFET DE HALO</span><p>Une qualité éclaire tout le reste : un beau portfolio, et on suppose qu'il saura aussi gérer un client.</p></div>
+      <div class="carte mini pas"><span class="n">LA SIMILARITÉ</span><p>On préfère qui nous ressemble : même école, mêmes passions.</p></div>
+      <div class="carte mini pas"><span class="n">LA CONFIRMATION</span><p>On cherche à prouver sa première impression, et on ignore le reste.</p></div>
+      <div class="carte mini pas"><span class="n">LA PREMIÈRE IMPRESSION</span><p>Les premières minutes pèsent bien plus que tout l'entretien.</p></div>
+      <div class="carte mini pas"><span class="n">LE CONTRASTE</span><p>Un candidat paraît génial parce que le précédent était faible.</p></div>
+    </div>
+    <div class="reponse pas"><b>Les antidotes</b><span>Les mêmes questions pour tous, une grille de notation, au moins deux recruteurs, et noter juste après chaque entretien.</span></div>
+    <p class="note pas">L'effet de halo a été décrit par le psychologue Edward Thorndike en 1920. Retenez bien ce mot : il revient en fin de journée.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Jeu : quel biais ?">
+  <div class="in">
+    <p class="kick">Jeu chronométré <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="quiz-biais"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Le cadre légal">
+  <div class="in">
+    <p class="kick">Le cadre légal <span class="tag v">En France</span></p>
+    <h2 class="moyen">Ce qu'on a le droit de demander en entretien</h2>
+    <p class="def">Une question doit avoir un <mark>lien direct et nécessaire avec l'emploi</mark> proposé ou avec l'évaluation des aptitudes professionnelles.</p>
+    <div class="vs pas">
+      <div class="oui"><b>ON PEUT DEMANDER</b><p style="font-size:22px">Les compétences, les projets, la façon de travailler, les disponibilités, les attentes sur le poste. Un permis de conduire, seulement si le poste l'exige.</p></div>
+      <div class="non"><b>ON NE PEUT PAS DEMANDER</b><p style="font-size:22px">L'âge, la situation de famille, un projet de grossesse, l'origine, la religion, les opinions politiques, l'activité syndicale, l'état de santé…</p></div>
+    </div>
+    <p class="note pas">Article L1221-6 du Code du travail pour les questions, article L1132-1 pour les plus de vingt critères de discrimination interdits. Ça vaut aussi pour les stages.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Jeu : autorisée ou interdite ?">
+  <div class="in">
+    <p class="kick">Jeu chronométré <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="quiz-legal"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 4 · Recruter" data-c="rose" data-t="L'entretien : la méthode STAR">
+  <div class="in">
+    <p class="kick">L'entretien <span class="tag v">La méthode STAR</span></p>
+    <h2 class="moyen">Faire raconter une situation vécue, pas une théorie</h2>
+    <p class="lead" style="font-size:26px;color:var(--sous)">« Racontez-moi une fois où un test utilisateur a remis en cause votre design. »</p>
+    <div class="raci">
+      <div class="pas"><span class="l">S</span><h3>Situation</h3><p>Quel projet, quel contexte ?</p></div>
+      <div class="pas"><span class="l">T</span><h3>Tâche</h3><p>Quel était son rôle, à lui ou à elle ?</p></div>
+      <div class="pas"><span class="l">A</span><h3>Action</h3><p>Qu'a-t-il fait, concrètement ? « Je », pas « on ».</p></div>
+      <div class="pas"><span class="l">R</span><h3>Résultat</h3><p>Qu'est-ce que ça a changé ? Qu'en a-t-il appris ?</p></div>
+    </div>
+    <p class="note pas">Une grille d'évaluation, les mêmes questions pour tous les candidats, et au moins deux personnes pour décider : c'est plus juste, et ça limite les biais.</p>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Jeu de rôle : l'entretien à trois">
+  <div class="in">
+    <p class="kick">Jeu de rôle · par trois · 3 tours de 6 minutes</p>
+    <h2 class="moyen">Un recruteur, un candidat, un observateur. Puis on tourne.</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte"><span class="n">LE RECRUTEUR</span><h3>Pose deux questions STAR</h3><p>« Racontez-moi une fois où… » Puis il creuse : « Et vous, concrètement ? »</p></div>
+      <div class="carte j"><span class="n">LE CANDIDAT</span><h3>Raconte un vrai projet</h3><p>Un projet d'école, de stage ou perso. En « je », pas en « on ».</p></div>
+      <div class="carte v"><span class="n">L'OBSERVATEUR</span><h3>Note ce qu'il voit</h3><p>Le recruteur a-t-il creusé ? Coupé la parole ? Le candidat a-t-il donné un résultat ?</p></div>
+    </div>
+    <div class="chrono pas" data-s="360" data-music="1" style="font-size:130px;text-align:center"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Vote : recruter un designer">
+  <div class="in">
+    <p class="kick">Vote <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="portfolio"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="L'intégration">
+  <div class="in">
+    <p class="kick">Intégrer</p>
+    <h2 class="moyen">Le recrutement se termine quand la personne est bien intégrée</h2>
+    <div class="frise" style="--f:4">
+      <div class="pas"><span class="h">Avant le jour 1</span><h3>Préparer</h3><p>Envoyer le programme, préparer le poste et les accès.</p></div>
+      <div class="pas"><span class="h">Jour 1</span><h3>Accueillir</h3><p>Quelqu'un qui attend, un déjeuner, un référent nommé.</p></div>
+      <div class="pas"><span class="h">Semaine 1</span><h3>Réussir vite</h3><p>Une première mission réalisable, un point en fin de semaine.</p></div>
+      <div class="pas"><span class="h">Mois 1</span><h3>Écouter</h3><p>Le rapport d'étonnement : ce qui l'a surpris, en bien et en mal.</p></div>
+    </div>
+    <div class="reponse pas"><b>Le rapport d'étonnement</b><span>Un regard neuf voit ce que l'équipe ne voit plus. Demandez-le, et lisez-le vraiment.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Vote : le premier jour">
+  <div class="in">
+    <p class="kick">Cas pratique <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="accueil"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Questions votées">
+  <div class="in">
+    <p class="kick">Questions votées <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="qa"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="rose" data-p="Module 4 · Recruter" data-t="Quiz du module 4">
+  <div class="in">
+    <p class="kick">Quiz chronométré <span class="tag j">Sur vos téléphones</span></p>
+    <div class="ix" data-id="quiz4"></div>
+  </div>
+</section>
+
+<section class="slide chap" data-p="Module 5 · Halo" data-t="Module 5 · Votre mission : Halo" data-ch="1">
+  <span class="gros">5</span>
+  <div class="in"><p class="kick">Module 5 · ≈ 45 min</p><h2>Votre mission</h2><p class="lead">Vous vous souvenez de l'effet de halo ? Voici l'autre Halo.</p></div>
+</section>
+
+<section class="slide" data-c="orange" data-p="Module 5 · Halo" data-t="Le cas : Halo">
+  <div class="in"><div class="cas-g">
+    <div class="affiche" style="--a:#E3206F"><span class="fmt">Cas fil rouge · une fiction</span><b class="date">Janvier → juillet 2026</b><h3>Fitlane</h3><p class="titre">Le projet Halo</p><div class="big">4/10</div><p class="bl">réservations commencées sur l'appli n'aboutissent pas. C'est le premier motif de résiliation.</p></div>
+    <div class="detail">
+      <p class="kick">Le client</p>
+      <h2 class="petit">Fitlane perd ses abonnés à la porte d'entrée</h2>
+      <div class="bloc pas"><b>Le projet</b><p>Fitlane permet de réserver un créneau dans 300 salles de sport. Halo refond l'espace client, du tunnel de réservation à l'abonnement, avant le pic de septembre. Le studio design a 24 semaines.</p></div>
+      <div class="grille pas" style="--c:2;gap:12px">
+        <div class="carte mini"><span class="n">MINA · HEAD OF PRODUCT</span><p>Elle porte Halo devant le comité. Elle veut tout, et vite.</p></div>
+        <div class="carte mini"><span class="n">HUGO · DIRECTEUR FINANCIER</span><p>Un projet a dérapé de 40 % l'an dernier. Il veut un chiffre qui tient.</p></div>
+        <div class="carte mini"><span class="n">LÉA · UI DESIGNER</span><p>La maintenance de l'appli ne s'arrête pas pendant Halo.</p></div>
+        <div class="carte mini"><span class="n">SAM · MOTION FREELANCE</span><p>Demandé par plusieurs studios, son agenda est compté.</p></div>
+      </div>
+      <div class="reponse pas"><b>Vous</b><span>Le studio design de Fitlane. Demain, vous chiffrez Halo. Mercredi, vous le défendez.</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-c="orange" data-p="Module 5 · Halo" data-t="La demande : le comité de mercredi">
+  <div class="in">
+    <p class="kick">La demande</p>
+    <h2 class="moyen">Mercredi, Mina réunit le comité. Vous avez 12 minutes pour obtenir le feu vert.</h2>
+    <div class="frise">
+      <div class="pas"><span class="h">1 min</span><h3>L'accroche</h3><p>Une abonnée, une réservation ratée. Faites-nous la vivre.</p></div>
+      <div class="pas"><span class="h">3 min</span><h3>Le studio</h3><p>Votre équipe Halo : rôles, RACI, rituels, et votre façon de manager Léa et Sam.</p></div>
+      <div class="pas"><span class="h">2 min</span><h3>La recrue</h3><p>Le profil tiré ce soir : pourquoi lui, et une minute d'entretien STAR jouée en direct.</p></div>
+      <div class="pas"><span class="h">2 min</span><h3>Le plan</h3><p>Les grandes étapes jusqu'à septembre, et le plus gros risque humain.</p></div>
+      <div class="pas"><span class="h">2 min</span><h3>Le chiffre</h3><p>Le budget de demain, en une seule slide claire.</p></div>
+      <div class="pas"><span class="h">2 min</span><h3>L'aléa</h3><p>Tiré au sort juste avant votre passage. Vous y répondez en direct.</p></div>
+    </div>
+    <div class="reponse pas"><b>Puis</b><span>5 minutes de questions du comité, joué par le jury : Mina et Hugo. Chaque membre du studio prend la parole.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-c="orange" data-p="Module 5 · Halo" data-t="Ce que regarde le comité">
+  <div class="in">
+    <p class="kick">Le comité · mercredi</p>
+    <p class="question petit">D'après vous, qu'est-ce qui fera dire oui au comité ?</p>
+    <div class="grille" style="--c:3">
+      <div class="carte mini pas"><span class="n">1</span><h3>L'équipe</h3><p>Des rôles clairs, un management pensé pour ces personnes-là.</p></div>
+      <div class="carte mini pas"><span class="n">2</span><h3>La recrue</h3><p>Un besoin justifié, un entretien qui creuse vraiment.</p></div>
+      <div class="carte mini pas"><span class="n">3</span><h3>La cohérence</h3><p>L'équipe présentée est celle qui est chiffrée.</p></div>
+      <div class="carte mini pas"><span class="n">4</span><h3>L'aléa</h3><p>Une réponse calme, concrète, sans paniquer.</p></div>
+      <div class="carte mini pas"><span class="n">5</span><h3>L'oral</h3><p>Vivant, dans le temps, tout le monde parle.</p></div>
+      <div class="carte mini pas j"><span class="n">BONUS</span><h3>La surprise</h3><p>Une idée qui fait sourire le comité. À vous de jouer.</p></div>
+    </div>
+    <div class="reponse pas"><b>Et la salle</b><span>Mercredi, la salle note aussi sur les téléphones. Le studio le mieux noté repart avec le Prix du public.</span></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Module 5 · Halo" data-t="Formez votre studio">
+  <div class="in" style="align-items:center;text-align:center">
+    <p class="kick">À vous · 5 minutes</p>
+    <h2>Formez votre studio</h2>
+    <div class="chrono" data-s="300" data-music="1"></div>
+    <p class="lead">4 ou 5 personnes, un nom de studio, un rôle chacun : lead design, UX researcher, UI designer, responsable du pitch.</p>
+    <div class="ctl"><span>Touchez le chrono pour lancer le temps et la musique.</span><button class="btn att-son">Musique : activée</button></div>
+  </div>
+</section>
+
+<section class="slide" data-c="orange" data-p="Module 5 · Halo" data-t="Le tirage : votre recrue">
+  <div class="in haut" style="gap:16px">
+    <p class="kick">Le tirage <span class="tag j">Interaction</span></p>
+    <h2 class="petit">Quel profil votre studio va-t-il recruter pour Halo ?</h2>
+    <div class="ix" data-id="recrue"></div>
+  </div>
+</section>
+
+<section class="slide" data-c="orange" data-p="Module 5 · Halo" data-t="Pour mercredi">
+  <div class="in">
+    <p class="kick">Pour mercredi</p>
+    <h2 class="moyen">Ce que votre studio apporte mercredi</h2>
+    <div class="grille" style="--c:3">
+      <div class="carte pas"><span class="n">LE STUDIO</span><h3>Un nom, des rôles</h3><p>Et un logo, si l'envie vous prend.</p></div>
+      <div class="carte pas"><span class="n">LA RECRUE</span><h3>Sa fiche de poste</h3><p>Et trois questions STAR, prêtes à être jouées.</p></div>
+      <div class="carte pas"><span class="n">L'ÉQUIPE</span><h3>RACI et rituels</h3><p>Comment vous managez Léa, Sam et votre recrue.</p></div>
+      <div class="carte pas v"><span class="n">LE CHIFFRE</span><h3>Le budget de demain</h3><p>Une seule slide, claire.</p></div>
+      <div class="carte pas"><span class="n">LE SUPPORT</span><h3>12 minutes</h3><p>Un premier jet. Mercredi matin, on apprend à le rendre irrésistible.</p></div>
+      <div class="carte pas j"><span class="n">LE BONUS</span><h3>La surprise</h3><p>Une idée qui fera sourire le comité.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-p="Clôture" data-t="Le podium du jour">
+  <div class="in">
+    <p class="kick">Le classement des quiz <span class="tag j">Podium</span></p>
+    <h2 class="moyen" style="text-align:center">Le podium de la journée</h2>
+    <div class="ix" data-id="podium"></div>
+  </div>
+</section>
+
+<section class="slide" data-p="Clôture" data-t="Nuage : ce que vous retenez">
+  <div class="in">
+    <p class="kick">Pour finir <span class="tag j">Interaction</span></p>
+    <div class="ix" data-id="nuage-fin"></div>
+  </div>
+</section>
+
+<section class="slide cover" data-p="Clôture" data-t="À mercredi">
+  <div class="in">
+    <p class="kick">C'EST PARTI</p>
+    <h1>À mercredi.</h1>
+    <p class="lead" style="color:var(--sous);max-width:820px">Le comité de Fitlane vous attend.</p>
+    <div><button class="btn intro-btn" id="outro-btn">♪ Lancer la musique de fin</button></div>
+  </div>
+</section>
+
+
+</div></div>
+
+<div id="bas"><button id="b-som">Sommaire</button><span class="t" id="horloge">0:00</span><div class="piste" id="piste"><i id="prog"></i></div><span id="pos2">1 / 1</span><button id="b-prev">←</button><button id="b-next">→</button><span id="nbtel" title="Téléphones connectés">0 tél.</span><button id="b-qr">QR</button><button id="b-raz" title="Effacer toutes les réponses, les scores et les notes">Remise à zéro</button><button id="b-ed">Éditer</button><button class="j" id="b-fs">Plein écran</button></div>
+<div id="edbar"><b>MODE ÉDITION</b><span>Cliquez sur un texte pour le réécrire · E pour quitter</span><button id="ed-copy">Copier mes modifications</button><button class="r" id="ed-reset">Tout réinitialiser</button><span id="edmsg"></span></div>
+<div id="qrbig"><button class="btn fermer" id="qr-x">Fermer</button><div class="qrbox" id="qr-l"></div><div><p class="kick">Sur vos téléphones</p><h2>Scannez pour voter et répondre</h2><p>Le téléphone suit la présentation : votes, quiz, tests et nuages de mots s'affichent tout seuls au bon moment.</p><p class="url" id="qr-url"></p><p class="note">Aucun compte nécessaire : il suffit d'être connecté à Internet.</p></div></div>
+<div id="telapp"><header><b>FAIRE GRANDIR UNE ÉQUIPE</b><span class="st" id="t-st"><i></i><span>connexion…</span></span></header><div id="tm"></div></div>
+<div id="som"><h2>Sommaire</h2><ol id="som-l"></ol><p class="note">Flèches ← → ou espace pour avancer · S pour le sommaire · F pour le plein écran · E pour le mode édition</p></div>
+<script>window.DECK={"nom": "Faire grandir une équipe", "key": "lundi-equipe", "telUrl": "https://claude.ai/artifact/PJmLbkYc2QzjC3paNXV6v5#tel", "ix": {"reac": {"t": "tap", "q": "Comment vous sentez-vous ce matin ?", "b": ["👏", "🔥", "❤️", "😂", "🤯", "☕"]}, "encadre": {"t": "vote", "q": "Avez-vous déjà encadré quelqu'un ?", "o": ["Oui, en stage ou au travail", "Oui, dans une asso, un club ou un job d’été", "Seulement en projet de groupe", "Jamais, pour l’instant"], "w": [2, 3, 5, 2], "x": "Tout le monde a déjà vécu un projet de groupe. Ce sera notre terrain d'observation toute la journée."}, "nuage-equipe": {"t": "cloud", "q": "En un mot, une équipe qui marche, c'est…", "seed": {"confiance": 5, "entraide": 4, "communication": 4, "écoute": 3, "objectif": 3, "respect": 2, "énergie": 2, "clarté": 2}, "pool": ["confiance", "entraide", "communication", "écoute", "objectif", "respect", "énergie", "clarté", "humour", "soutien", "organisation", "franchise"]}, "methode": {"t": "vote", "q": "Votre client veut voir quelque chose de concret toutes les deux semaines, et il n'est pas encore sûr de ce qu'il veut. Quelle méthode ?", "o": ["Le cycle en V : on fige tout d’abord", "L’agile, avec des sprints de deux semaines", "Pas de méthode, on s’adapte au jour le jour"], "ok": 1, "x": "B. Un besoin flou et un client qui veut voir avancer : c'est exactement ce pour quoi l'agile existe. Et « pas de méthode », c'est déjà une méthode : la pire."}, "raci": {"t": "vote", "q": "Clara, cheffe de projet, et Paul, directeur artistique, « valident » tous les deux les maquettes. Qu'est-ce qui cloche ?", "o": ["Rien : deux avis valent mieux qu’un", "Il y a deux A : personne ne tranche vraiment", "Il manque un C", "Il faudrait que tout le monde soit I"], "ok": 1, "x": "B. Deux validateurs, c'est deux avis contradictoires et un designer coincé au milieu. Paul peut être C : consulté avant. Clara reste le seul A."}, "tuckman": {"t": "vote", "q": "Semaine 2. Votre groupe se dispute sur la direction artistique, deux personnes ne se parlent plus. Vous êtes en…", "o": ["Forming", "Norming", "Storming", "Performing"], "ok": 2, "x": "Storming. C'est normal, et même utile : c'est là que l'équipe trouve ses règles. Le danger, c'est de l'éviter, ou d'y rester."}, "derniere": {"t": "vote", "q": "À 10 jours du rendu, le client demande une nouvelle fonctionnalité « rapide à ajouter ». Que faites-vous ?", "o": ["Vous dites oui, il faut garder le client content", "Vous chiffrez l’impact et proposez un choix : on l’ajoute et on retire autre chose, ou on décale", "Vous refusez : ce n’était pas dans le cahier des charges"], "ok": 1, "x": "B. C'est le triangle : le périmètre bouge, donc le délai ou le coût aussi. On ne dit ni oui ni non : on met le client devant un choix clair."}, "quiz1": {"t": "quiz", "titre": "QUIZ · MODULE 1", "qs": [{"q": "Le triangle du projet relie…", "o": ["Design, développement, tests", "Périmètre, délai, coût", "Client, équipe, jury", "Idée, maquette, code"], "b": 1, "x": "Si le périmètre grossit, le délai ou le coût bougent aussi."}, {"q": "Dans une matrice RACI, combien de A par tâche ?", "o": ["Autant que de R", "Deux, pour être sûr", "Un seul", "Aucun"], "b": 2, "x": "Un seul A : celui qui tranche et rend des comptes."}, {"q": "Besoin flou, client disponible qui veut voir avancer :", "o": ["Le cycle en V", "Un seul gros rendu", "Aucune méthode", "L’agile"], "b": 3, "x": "Des sprints courts, une démo à chaque fin de sprint."}, {"q": "Les tensions de la deuxième semaine, selon Tuckman :", "o": ["Le storming", "Le forming", "Le performing", "Le norming"], "b": 0, "x": "Le storming : l'équipe se frotte avant de trouver ses règles."}]}, "nuage-leader": {"t": "cloud", "q": "En un mot, un bon leader, c'est…", "seed": {"écoute": 6, "confiance": 5, "exemple": 4, "vision": 3, "clarté": 3, "humain": 2, "énergie": 2, "courage": 2}, "pool": ["écoute", "confiance", "exemple", "vision", "clarté", "bienveillance", "humain", "énergie", "courage", "respect", "soutien", "humilité", "décision", "honnêteté"]}, "sivers": {"t": "vote", "q": "Dans la vidéo, qui fait vraiment démarrer le mouvement ?", "o": ["Le premier danseur", "Le premier qui le rejoint", "La foule qui arrive à la fin"], "ok": 1, "x": "Le premier suiveur. Pour Derek Sivers, c'est lui qui transforme « un excentrique isolé » en leader : une forme de leadership qu'on sous-estime. Dans une équipe, être le premier à soutenir une bonne idée, c'est déjà mener."}, "test-leader": {"t": "test", "titre": "QUEL LEADER", "prof": {"v": ["🧭", "Le Visionnaire", "Vous donnez le cap et l'envie. On vous suit parce qu'on comprend où l'on va.", "Descendre dans le concret : un cap sans plan reste un rêve."], "c": ["🌱", "Le Coach", "Vous faites grandir les autres. Vous posez des questions plutôt que de donner les réponses.", "Trancher quand il le faut : parfois, l'équipe a besoin d'une décision, pas d'une question."], "r": ["🤝", "Le Rassembleur", "Vous soudez l'équipe. Chacun trouve sa place et ose parler avec vous.", "Aborder les sujets qui fâchent : l'harmonie ne doit pas cacher les problèmes."], "p": ["⚡", "Le Pilote", "Vous cadrez, vous exigez, vous livrez. Avec vous, le projet avance.", "Lâcher le crayon : déléguer, même si ce n'est pas fait exactement comme vous."]}, "qs": [{"q": "Lundi matin, nouveau projet. Votre premier réflexe ?", "o": [["Raconter à l’équipe ce qu’on va construire, et pourquoi", "v"], ["Demander à chacun ce qu’il aimerait apprendre", "c"], ["Organiser un petit-déj pour que tout le monde se connaisse", "r"], ["Faire le planning et répartir les tâches", "p"]]}, {"q": "Un membre rend un travail moyen.", "o": [["Je lui rappelle ce qu’on vise, et pourquoi ça compte", "v"], ["Je lui demande comment il l’améliorerait", "c"], ["Je vérifie d’abord que tout va bien pour lui", "r"], ["Je lui dis ce qui ne va pas, et pour quand le corriger", "p"]]}, {"q": "Ce qui vous rend le plus fier dans un projet ?", "o": [["Une idée devenue réalité", "v"], ["Quelqu’un qui a progressé grâce au projet", "c"], ["Une équipe qui veut retravailler ensemble", "r"], ["Un rendu impeccable, à l’heure", "p"]]}, {"q": "En réunion, on vous reconnaît parce que…", "o": [["vous parlez de la suite", "v"], ["vous posez beaucoup de questions", "c"], ["vous faites parler ceux qui se taisent", "r"], ["vous ramenez tout le monde à l’ordre du jour", "p"]]}, {"q": "Le client change d’avis à mi-parcours.", "o": [["J’y vois l’occasion de repenser la direction", "v"], ["J’en fais un exercice pour l’équipe : qui propose quoi ?", "c"], ["Je rassure l’équipe avant tout", "r"], ["Je recalcule le planning et je chiffre l’impact", "p"]]}, {"q": "Votre plus grande peur de chef de projet ?", "o": [["Que l’équipe ne sache plus pourquoi elle travaille", "v"], ["Que personne n’ait rien appris", "c"], ["Qu’un conflit casse l’ambiance", "r"], ["Qu’on rate la date de rendu", "p"]]}]}, "style-crise": {"t": "vote", "q": "La veille de la démo client, le prototype plante et l'équipe panique. Quel style, ce soir ?", "o": ["Participatif : on en discute tous ensemble", "Affiliatif : vous commandez des pizzas et vous rassurez", "Directif : vous répartissez les tâches, tout de suite"], "ok": 2, "x": "Directif, ce soir. En crise, l'équipe a besoin qu'on tranche vite. Mais c'est un style de crise : demain, retour au participatif, et on débriefe."}, "ose": {"t": "scale", "q": "Dans votre dernier projet de groupe, osiez-vous dire « je ne sais pas » ?", "min": 1, "max": 10, "lo": "Jamais", "hi": "Sans problème", "x": "En dessous de 5, ce n'est pas un problème de personne : c'est un climat d'équipe. Et un climat, ça se construit."}, "situations": {"t": "draw", "titre": "Situation", "aide": "Cliquez sur « Tirer » pour une situation", "pool": [["Le retour qui fâche", "Une designer refuse le retour du client : « Il n’y connaît rien. »"], ["Le froid", "Deux membres ne se parlent plus depuis la dernière revue."], ["L’erreur visible", "Un junior a envoyé au client une maquette pleine de fautes."], ["L’ennui", "Votre meilleur élément vous dit qu’il s’ennuie sur le projet."], ["Le retard chronique", "Un membre arrive en retard à chaque point d’équipe."], ["Le raccourci", "Le client appelle directement un designer pour changer un écran."], ["Le héros fatigué", "Un membre travaille toutes les nuits, et le fait savoir."], ["La voix basse", "Une alternante n’ose jamais parler en réunion, alors qu’elle a des idées."]]}, "quiz2": {"t": "quiz", "titre": "QUIZ · MODULE 2", "qs": [{"q": "« Venez avec moi » : quel style, selon Goleman ?", "o": ["Directif", "Visionnaire", "Chef de file", "Affiliatif"], "b": 1, "x": "Le visionnaire donne le cap et laisse le chemin libre."}, {"q": "Le premier facteur des équipes efficaces chez Google ?", "o": ["Réunir les meilleurs profils", "Un manager très présent", "La sécurité psychologique", "Des primes"], "b": 2, "x": "Oser parler sans crainte : les erreurs se corrigent tôt."}, {"q": "Le leadership, c’est…", "o": ["Donner envie de suivre, avec ou sans titre", "Un titre sur la carte de visite", "Décider seul", "Être le plus compétent"], "b": 0, "x": "Chacun peut le prendre, sur son sujet."}, {"q": "Le style directif est surtout utile…", "o": ["Tout le temps", "Avec des experts motivés", "Pour faire grandir quelqu’un", "En situation de crise"], "b": 3, "x": "Et seulement le temps de la crise."}]}, "quiz-style": {"t": "quiz", "titre": "JEU · LE BON STYLE", "intro": "Quatre personnes, quatre situations. Trouvez le bon style de management, en 15 secondes.", "qs": [{"q": "Lina rejoint l’équipe. Très motivée, elle n’a jamais mené de test utilisateur.", "o": ["Diriger", "Entraîner", "Soutenir", "Déléguer"], "b": 0, "x": "L'envie est là, pas encore la compétence : un cadre clair et un premier test fait ensemble."}, {"q": "Maxime, senior, maîtrise le design system et adore ça.", "o": ["Diriger", "Entraîner", "Soutenir", "Déléguer"], "b": 3, "x": "Fixez le résultat attendu, puis laissez-le faire."}, {"q": "Inès est compétente, mais doute d’elle depuis une critique du client.", "o": ["Diriger", "Entraîner", "Soutenir", "Déléguer"], "b": 2, "x": "Elle sait faire : écoutez-la, faites-la décider, valorisez-la."}, {"q": "Tom a démarré motivé, il bloque depuis une semaine et se décourage.", "o": ["Diriger", "Entraîner", "Soutenir", "Déléguer"], "b": 1, "x": "Réexpliquer le pourquoi, montrer comment, encourager, rester proche."}]}, "poker1": {"t": "vote", "q": "La typographie de l'interface : quel niveau donnez-vous à votre UI designer ?", "o": ["1 · Dire : je décide et j’annonce", "2 · Vendre : je décide et j’explique", "3 · Consulter : je demande votre avis, puis je décide", "4 · S’accorder : on décide ensemble", "5 · Conseiller : vous décidez, après mon avis", "6 · S’informer : vous décidez, puis vous me dites", "7 · Déléguer : vous décidez, pas besoin de me dire"], "w": [1, 1, 2, 3, 5, 5, 3], "x": "Pas de bonne réponse unique : il y a un accord à trouver. L'important, c'est de dire le niveau avant, pour éviter le « tu aurais dû me demander »."}, "poker2": {"t": "vote", "q": "La date de la démo au client : quel niveau donnez-vous à l'équipe ?", "o": ["1 · Dire : je décide et j’annonce", "2 · Vendre : je décide et j’explique", "3 · Consulter : je demande votre avis, puis je décide", "4 · S’accorder : on décide ensemble", "5 · Conseiller : vous décidez, après mon avis", "6 · S’informer : vous décidez, puis vous me dites", "7 · Déléguer : vous décidez, pas besoin de me dire"], "w": [2, 3, 5, 5, 2, 1, 1], "x": "Souvent 3 ou 4 : la date engage toute l'équipe et le client. Comparez avec la typo : plus une décision engage d'autres personnes, plus le niveau baisse."}, "pink": {"t": "vote", "q": "D'après Dan Pink, pour une tâche qui demande de la créativité, une grosse prime…", "o": ["Améliore toujours la performance", "Peut au contraire la dégrader", "Ne change rien du tout"], "ok": 1, "x": "B. La récompense resserre l'attention : parfait pour une tâche simple, contre-productif quand il faut chercher une solution nouvelle. Exactement le travail d'un designer."}, "motive": {"t": "vote", "q": "Qu'est-ce qui vous motive le plus dans un projet ?", "o": ["Choisir comment je travaille", "Apprendre quelque chose de nouveau", "Savoir à quoi sert ce que je fais", "La reconnaissance de l’équipe", "La note finale"], "w": [3, 4, 3, 3, 2], "x": "Regardez la salle : personne n'est motivé par la même chose. Manager, c'est savoir ce qui motive chacun, et le lui demander."}, "mur-feedback": {"t": "wall", "q": "« T'es jamais à l'heure, c'est lourd. » Réécrivez-le : situation, comportement, impact.", "tag": "#FeedbackQuiAide", "ph": "Ex. : Lundi et mardi, tu es arrivé…", "aide": "Une phrase qui décrit des faits, sans juger la personne.", "seed": [["Inès", "Lundi et mardi, tu es arrivé 20 min après le début du point. On a dû tout réexpliquer. On en parle ?"], ["Tom", "Ce matin au point d'équipe, tu étais en retard : on a commencé sans tes écrans et la démo a coincé."], ["Jade", "Hier, le point a démarré à 9h20 au lieu de 9h. Le client a attendu. Qu'est-ce qui bloque le matin ?"]]}, "test-conflit": {"t": "test", "titre": "FACE AU CONFLIT", "prof": {"requin": ["🦈", "Le Requin", "Vous défendez votre position pour gagner. Utile quand c'est urgent, ou une question de principe.", "Écouter avant de répondre : gagner un débat peut coûter une équipe."], "tortue": ["🐢", "La Tortue", "Vous évitez le conflit et attendez que ça passe. Utile quand le sujet est mineur.", "Ne pas laisser pourrir : un malaise évité grossit."], "nounours": ["🧸", "Le Nounours", "Vous cédez pour préserver la relation. Utile quand la relation compte plus que le sujet.", "Dire ce dont vous avez besoin, vous aussi."], "renard": ["🦊", "Le Renard", "Vous cherchez le compromis : chacun lâche un peu. Utile quand le temps manque.", "Vérifier que le compromis ne laisse pas tout le monde à moitié content."], "chouette": ["🦉", "La Chouette", "Vous cherchez la solution qui convient à tous. Utile quand le sujet et la relation comptent.", "Accepter que ça prenne du temps, et que ce ne soit pas toujours possible."]}, "qs": [{"q": "Deux membres veulent deux directions artistiques différentes. Vous…", "o": [["défendez celle qui vous paraît la meilleure", "requin"], ["attendez que ça se tasse", "tortue"], ["suivez celui qui y tient le plus", "nounours"], ["proposez de mixer les deux", "renard"], ["organisez un atelier pour trouver mieux que les deux", "chouette"]]}, {"q": "Un camarade critique votre maquette devant tout le monde.", "o": [["Je réponds point par point", "requin"], ["Je ne dis rien, on passe à la suite", "tortue"], ["Je dis qu’il a sans doute raison", "nounours"], ["Je garde une partie de ses remarques", "renard"], ["Je lui propose d’en reparler pour comprendre", "chouette"]]}, {"q": "Vous n'êtes pas d'accord avec le client.", "o": [["Je lui démontre qu’il se trompe", "requin"], ["Je ne relève pas, on verra plus tard", "tortue"], ["Je m’aligne : la relation passe avant", "nounours"], ["Je propose un entre-deux", "renard"], ["Je cherche ce qu’il veut vraiment obtenir", "chouette"]]}, {"q": "Dans un groupe, on dit souvent de vous que…", "o": [["vous avez du caractère", "requin"], ["vous êtes discret", "tortue"], ["vous êtes arrangeant", "nounours"], ["vous êtes diplomate", "renard"], ["vous voulez tout comprendre", "chouette"]]}, {"q": "Après un conflit, vous êtes satisfait si…", "o": [["j’ai eu gain de cause", "requin"], ["on n’en parle plus", "tortue"], ["tout le monde est content de moi", "nounours"], ["chacun a obtenu quelque chose", "renard"], ["on a trouvé mieux qu’au départ", "chouette"]]}]}, "decroche": {"t": "vote", "q": "Malik, membre de votre équipe, ne rend plus rien depuis deux semaines et répond à peine aux messages. Que faites-vous ?", "o": ["Vous faites son travail à sa place pour ne pas prendre de retard", "Vous prévenez directement le formateur", "Vous lui parlez en tête-à-tête, faits à l’appui, pour comprendre et trouver une solution"], "ok": 2, "x": "C. Il y a peut-être une raison : une tâche floue, une difficulté perso, un rôle qui ne lui va pas. Si rien ne bouge après cette discussion, alors on prévient le formateur."}, "mur-galeres": {"t": "wall", "q": "Une galère d'équipe que vous avez vécue, et ce que vous en avez appris ?", "tag": "#GalèresDÉquipe", "ph": "Ex. : On a tout fait la veille. Plus jamais sans planning.", "aide": "Une phrase, sans nommer personne.", "seed": [["Julie", "On a tout fait la veille du rendu. Plus jamais sans rétroplanning."], ["Karim", "Deux personnes « validaient » les maquettes. Personne ne tranchait. Depuis : un seul décideur."], ["Emma", "On n'a pas osé dire au client que c'était trop. On a livré à moitié. Dire non, ça s'apprend."], ["Lucas", "Un membre ne disait jamais rien en réunion. En tête-à-tête, il avait les meilleures idées."], ["Marius", "On s'est réparti les tâches sans se parler. Trois écrans dans trois styles différents."], ["Sarah", "Un feedback brutal sur la messagerie a plombé l'équipe une semaine. En face, ça aurait pris 5 minutes."]]}, "quiz3": {"t": "quiz", "titre": "QUIZ · MODULE 3", "qs": [{"q": "Dans un feedback qui aide, on décrit…", "o": ["La personnalité", "Une situation, un comportement, un impact", "Ce que pense l’équipe", "Les erreurs passées"], "b": 1, "x": "Des faits observables, pas un jugement sur la personne."}, {"q": "Delegation poker, niveau 6 :", "o": ["Je décide et j’annonce", "On décide ensemble", "Vous décidez, puis vous me dites", "Je demande votre avis"], "b": 2, "x": "S'informer : vous décidez, et vous me tenez au courant."}, {"q": "Selon Daniel Pink, les trois leviers de la motivation :", "o": ["Salaire, prime, titre", "Autonomie, maîtrise, sens", "Contrôle, sanction, récompense", "Horaires, bureau, outils"], "b": 1, "x": "Choisir comment, devenir meilleur, savoir pourquoi."}, {"q": "Face au conflit, la Tortue…", "o": ["Attaque", "Cède", "Négocie", "Évite"], "b": 3, "x": "Utile si le sujet est mineur. Dangereux s'il pourrit."}, {"q": "Dans DESC, le S veut dire…", "o": ["Spécifier ce que l’on demande", "Sanctionner", "Se taire", "Sourire"], "b": 0, "x": "Une demande concrète, réalisable."}]}, "heffernan": {"t": "vote", "q": "Dans l'expérience racontée par Margaret Heffernan, que devient le groupe des « super-poules » au bout de six générations ?", "o": ["Il pond deux fois plus que l’autre", "Il ressemble au groupe moyen", "Il n’en reste que trois : elles se sont entretuées à coups de bec"], "ok": 2, "x": "C. Pendant ce temps, le groupe moyen se porte bien et pond de plus en plus. Recruter, c'est construire une équipe qui s'entraide, pas collectionner des stars."}, "annonce": {"t": "vote", "q": "Quelle annonce donne le plus envie de postuler ?", "noq": true, "o": ["L’annonce A", "L’annonce B"], "w": [1, 4], "x": "Souvent B : elle parle de la mission, sépare l'indispensable du bonus, et dit ce qu'elle offre. A décrit un mouton à cinq pattes, et ne donne aucune raison de venir."}, "quiz-biais": {"t": "quiz", "titre": "JEU · QUEL BIAIS ?", "intro": "Quatre phrases entendues en recrutement. Quel biais se cache derrière ?", "qs": [{"q": "« Elle sort de la même école que moi, je la sens bien. »", "o": ["L’effet de halo", "La similarité", "Le contraste", "La confirmation"], "b": 1, "x": "La similarité : l'école ne dit rien de sa démarche."}, {"q": "« Son portfolio est magnifique, il saura sûrement gérer les clients. »", "o": ["L’effet de halo", "La similarité", "Le contraste", "La confirmation"], "b": 0, "x": "L'effet de halo : une qualité visible en fait supposer d'autres."}, {"q": "« Le candidat d’avant était catastrophique, celui-ci me paraît génial. »", "o": ["L’effet de halo", "La similarité", "Le contraste", "La confirmation"], "b": 2, "x": "Le contraste : on compare au précédent, pas au poste."}, {"q": "« Je l’ai trouvé froid en arrivant, et toutes ses réponses l’ont confirmé. »", "o": ["L’effet de halo", "La similarité", "Le contraste", "La confirmation"], "b": 3, "x": "La confirmation : on entend ce qui conforte la première impression."}]}, "quiz-legal": {"t": "quiz", "titre": "JEU · AUTORISÉE OU INTERDITE ?", "time": 10, "intro": "Sept questions entendues en entretien. Autorisée ou interdite ? Dix secondes chacune.", "qs": [{"q": "« Avez-vous des enfants ? »", "o": ["Autorisée", "Interdite"], "b": 1, "x": "Interdite : la situation de famille est un critère de discrimination."}, {"q": "« Pouvez-vous nous présenter un projet dont vous êtes fier ? »", "o": ["Autorisée", "Interdite"], "b": 0, "x": "Autorisée : c’est directement lié aux compétences."}, {"q": "« Quel âge avez-vous ? »", "o": ["Autorisée", "Interdite"], "b": 1, "x": "Interdite : l’âge est un critère de discrimination."}, {"q": "« Êtes-vous disponible à partir de janvier ? »", "o": ["Autorisée", "Interdite"], "b": 0, "x": "Autorisée : c’est lié au poste."}, {"q": "« Êtes-vous syndiqué ? »", "o": ["Autorisée", "Interdite"], "b": 1, "x": "Interdite : l’activité syndicale est protégée."}, {"q": "« Comment avez-vous mené vos derniers tests utilisateurs ? »", "o": ["Autorisée", "Interdite"], "b": 0, "x": "Autorisée : c’est exactement ce qu’on veut savoir."}, {"q": "« Envisagez-vous d’avoir un enfant bientôt ? »", "o": ["Autorisée", "Interdite"], "b": 1, "x": "Interdite, sans aucune exception."}]}, "portfolio": {"t": "vote", "q": "Vous recrutez un UX designer. Quel est le meilleur indicateur ?", "o": ["Le portfolio le plus beau visuellement", "La façon dont il raconte sa démarche sur un projet : problème, recherche, choix, résultat", "Le nombre de logiciels qu’il maîtrise"], "ok": 1, "x": "B. Un logiciel s'apprend en quelques semaines, une belle image peut cacher un mauvais parcours. La démarche montre comment la personne pense."}, "accueil": {"t": "vote", "q": "Le premier jour de votre nouvelle recrue, vous êtes en rendu client toute la journée. Que faites-vous ?", "o": ["Vous lui envoyez les accès par mail, elle se débrouillera", "Vous lui demandez de venir plutôt le lendemain", "Vous confiez son accueil à un référent nommé, avec un programme pour la journée"], "ok": 2, "x": "C. Le premier jour, la recrue décide si elle a bien fait de venir. Un référent et un programme, même simple, disent : « on t'attendait »."}, "qa": {"t": "qa", "q": "Vos questions sur le management et le recrutement", "seed": [["Comment gérer quelqu'un qui veut tout décider seul ?", 7, "Inès · en salle"], ["Faut-il vraiment un chef dans un groupe de 4 ?", 5, "Anonyme"], ["Comment dire non à un client sans le perdre ?", 3, "Yanis · en salle"], ["Comment répartir le travail équitablement ?", 2, "Jade · en salle"]]}, "quiz4": {"t": "quiz", "titre": "QUIZ · MODULE 4", "qs": [{"q": "Dans la méthode STAR, le S veut dire…", "o": ["Salaire", "Situation", "Style", "Stage"], "b": 1, "x": "Situation, tâche, action, résultat."}, {"q": "En entretien, une question doit avoir un lien direct et nécessaire avec…", "o": ["La personnalité du recruteur", "La culture d’entreprise", "L’emploi proposé", "La vie privée"], "b": 2, "x": "Article L1221-6 du Code du travail."}, {"q": "Le rapport d’étonnement, c’est…", "o": ["Un avertissement", "Le regard neuf d’une recrue sur l’équipe", "Une évaluation annuelle", "Un test de personnalité"], "b": 1, "x": "Ce qui surprend un nouveau, en bien et en mal."}, {"q": "« Un beau portfolio, il saura gérer les clients. » C’est…", "o": ["L’effet de halo", "Le contraste", "La similarité", "Une bonne intuition"], "b": 0, "x": "Le halo. Notez-le bien : la suite arrive."}]}, "recrue": {"t": "draw", "unit": "Studio", "units": "studios", "nb": 6, "aide": "Flèche droite : tirer la recrue du studio suivant", "pool": [["UX researcher", "Pour comprendre pourquoi 4 réservations sur 10 échouent"], ["UX writer", "Pour que chaque mot du tunnel rassure et guide"], ["Expert·e accessibilité", "Pour que Halo marche pour tous les abonnés"], ["Développeur·se front-end", "Pour que les maquettes deviennent vraies, vite"], ["Data analyst produit", "Pour mesurer ce qui casse, et ce qui marche"], ["Designer en alternance", "Pour former un junior pendant le projet"], ["Coach sportif, expert métier", "Pour parler comme les abonnés et les salles"], ["Spécialiste design system", "Pour que tous les écrans parlent la même langue"]]}, "podium": {"t": "podium"}, "nuage-fin": {"t": "cloud", "q": "En un mot, ce que vous retenez d'aujourd'hui ?", "seed": {"écoute": 3, "confiance": 3, "feedback": 2, "déléguer": 2, "halo": 2}, "pool": ["écoute", "confiance", "feedback", "déléguer", "halo", "STAR", "biais", "équipe", "tortue", "chouette", "motivation"]}}};</script>
+<script src="deck.js"></script>
+</body>
+</html>
