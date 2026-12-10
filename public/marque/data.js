@@ -83,6 +83,16 @@ window.DECK={nom:"Audit & stratégie de marque",key:"marque-j1",ix:{
 "m1-logo":{t:"vote",q:"Un bon logo, c’est avant tout…",o:["Joli et à la mode","Mémorisable et cohérent avec la marque","Complexe, pour faire premium","Changé souvent pour rester frais"],w:[2,8,1,1],x:"Descriptif, mémorisable, impactant, cohérent et pérenne. Pérenne veut dire que ce n’est pas une mode."},
 "m1-avis":{t:"vote",q:"Vous lisez un avis défavorable juste avant d’acheter. Vous…",o:["Achetez quand même","Différez l’achat","Renoncez à l’achat","Ne lisez jamais les avis"],w:[3,6,3,1],x:"Selon l’étude IFOP citée dans le cours, 66 % diffèrent l’achat, et dans 30 % des cas ils y renoncent. L’e-réputation pèse sur les ventes."},
 "m1-jeu":{t:"vote",q:"Une marque lance un jeu mobile. Quel est son vrai objectif ?",o:["Gagner de l’argent avec le jeu","Créer de l’affection et du temps passé avec la marque","Remplacer toute la publicité","Vendre le produit en caisse"],w:[1,8,2,1],x:"Un jeu de marque sert d’abord à occuper la tête et le temps du joueur. Il se juge à ce qui reste de la marque après la partie."},
+"quiz-couleurs":{t:"quiz",titre:"QUIZ COULEURS · QUEL SENS ?",qs:[
+{q:"Quelle couleur est la signature de l’écrin de la joaillerie Tiffany ?",o:["Rose poudré","Bleu turquoise","Vert menthe","Jaune pâle"],b:1,x:"Le bleu Tiffany est devenu un code de marque à lui seul, déposé comme couleur."},
+{q:"Quelle couleur dit le luxe et l’élégance dans l’univers de Chanel ?",o:["Noir","Orange","Vert","Jaune"],b:0,x:"Le noir est le code du luxe : sobriété, exclusivité, intemporel."},
+{q:"Quelle couleur associe-t-on le plus souvent à la nature et au bio ?",o:["Rouge","Noir","Vert","Violet"],b:2,x:"Le vert dit nature, santé et durable : c’est le code du bio."},
+{q:"Quelle couleur domine les logos de banques et de tech pour dire la confiance ?",o:["Jaune","Rose","Orange","Bleu"],b:3,x:"Le bleu dit confiance, sérieux et stabilité."},
+{q:"La marque de chocolat Milka a fait de quelle couleur sa signature ?",o:["Violet","Rouge","Bleu","Marron"],b:0,x:"Le violet, rare dans l’alimentaire, rend la marque très distinctive."},
+{q:"Dans la règle 60-30-10, à quoi sert la couleur des 10 % ?",o:["Le fond de page","L’accent qui attire l’œil","La couleur principale","Le texte courant"],b:1,x:"L’accent : boutons, promotions, alertes."}
+]},
+"m1-couleur":{t:"vote",q:"Quelle couleur inspire le plus confiance à une marque ?",o:["Bleu","Vert","Noir","Rouge"],w:[7,3,2,1],x:"Le bleu domine en Occident. Mais en changer peut aussi être une façon de se différencier."},
+"nuage-bleu":{t:"cloud",q:"Un mot pour dire le bleu dans une marque ?",pool:["confiance","calme","sérieux","froid","tech","mer","banque","ciel","loyal","distant"],seed:{"confiance":6,"calme":4,"sérieux":4,"tech":3,"banque":3,"froid":2,"ciel":2}},
 "quiz-logo":{t:"quiz",titre:"QUIZ LOGO · QUELLE MARQUE ?",qs:[
 {q:"Quelle marque cache ce symbole ?",img:"img/hyundai.jpg",o:["Honda","Hyundai","Hitachi","Mahindra"],b:1,x:"Le H stylisé de Hyundai."},
 {q:"Quelle marque cache ce symbole ?",img:"img/yvesrocher.jpg",o:["Lush","Yves Rocher","Clarins","Nature & Découvertes"],b:1,x:"Le cercle vert à la feuille d’Yves Rocher."},
