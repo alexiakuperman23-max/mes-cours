@@ -100,6 +100,16 @@ $$('.chrono').forEach(c=>{let r=+c.dataset.s,on=false,it=null;const mus=c.datase
     if(on)it=setInterval(()=>{r--;f();if(r<=0){clearInterval(it);on=false;c.classList.add('fin');attFin()}},1000)}});
 $$('.att-son').forEach(b=>b.onclick=()=>{ATT.on=!ATT.on;$$('.att-son').forEach(x=>x.textContent='Musique : '+(ATT.on?'activée':'coupée'));if(!ATT.on)attStop()});
 hooks.push(s=>{if(!s.querySelector('[data-music]'))attStop()});
+/* ---------- musiques d'ouverture et de fin (fichiers partagés avec /lundi/) ---------- */
+const mkAud=src=>{try{const a=new Audio(src);a.loop=true;a.preload='auto';a.volume=0;return a}catch(e){return null}};
+const AUD={intro:mkAud('../lundi/intro.mp3'),fin:mkAud('../lundi/fin.mp3')};const FADE={};
+const LBL={intro:["♪ Lancer la musique d'ouverture",'intro-btn'],fin:['♪ Lancer la musique de fin','outro-btn']};
+const fadeTo=(k,v,ms,then)=>{const a=AUD[k];if(!a)return;clearInterval(FADE[k]);const from=a.volume,t0=Date.now();FADE[k]=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(v-from)*p));if(p>=1){clearInterval(FADE[k]);then&&then()}},40)};
+const musStop=k=>{const a=AUD[k];const b=document.getElementById(LBL[k][1]);if(b)b.textContent=LBL[k][0];if(!a||a.paused)return;fadeTo(k,0,700,()=>a.pause())};
+const musPlay=k=>{const a=AUD[k];const b=document.getElementById(LBL[k][1]);if(!a)return;const p=a.play();const ok=()=>{if(b)b.textContent='♪ Couper la musique';fadeTo(k,.9,1200)};if(p&&p.then)p.then(ok).catch(()=>{if(b)b.textContent='Musique indisponible'});else ok()};
+['intro','fin'].forEach(k=>{const b=document.getElementById(LBL[k][1]);if(b)b.onclick=e=>{e.stopPropagation();const a=AUD[k];if(a&&!a.paused&&a.volume>0)musStop(k);else musPlay(k)}});
+hooks.push(s=>{if(!s.querySelector('#intro-btn'))musStop('intro');if(!s.querySelector('#outro-btn'))musStop('fin')});
+
 
 $$('.tambour').forEach(b=>b.onclick=()=>{AMB[0].spin(3.2);setTimeout(()=>{AMB[0].fin();applause(.5,2.5)},3200)});
 
