@@ -93,6 +93,13 @@ window.DECK={nom:"Audit & stratégie de marque",key:"marque-j1",ix:{
 ]},
 "m1-couleur":{t:"vote",q:"Quelle couleur inspire le plus confiance à une marque ?",o:["Bleu","Vert","Noir","Rouge"],w:[7,3,2,1],x:"Le bleu domine en Occident. Mais en changer peut aussi être une façon de se différencier."},
 "nuage-bleu":{t:"cloud",q:"Un mot pour dire le bleu dans une marque ?",pool:["confiance","calme","sérieux","froid","tech","mer","banque","ciel","loyal","distant"],seed:{"confiance":6,"calme":4,"sérieux":4,"tech":3,"banque":3,"froid":2,"ciel":2}},
+"quiz-sons":{t:"quiz",titre:"QUIZ SONS · QUEL SENS ?",qs:[
+{q:"Quelques notes qui jouent le rôle d’un logo pour l’oreille s’appellent…",o:["Un jingle","Un logo sonore","Une voix off","Un slogan"],b:1,x:"Un logo sonore : très court, il identifie la marque en une ou deux secondes."},
+{q:"Quel est l’intérêt principal d’une signature sonore ?",o:["Remplacer le logo visuel","Être reconnue même sans écran","Réduire le budget média","Éviter la publicité"],b:1,x:"Le son travaille la reconnaissance quand l’image est absente : radio, podcast, notification."},
+{q:"La musique d’un magasin ou d’une application relève de…",o:["La voix de marque","Le jingle","L’ambiance sonore","Le logo sonore"],b:2,x:"L’ambiance sonore : le décor sonore qui installe l’univers de marque."},
+{q:"Un jingle, c’est…",o:["Une courte mélodie facile à retenir","Un bruit de produit","Un slogan écrit","Une voix de narrateur"],b:0,x:"Un jingle est une courte mélodie, chantée ou jouée, associée à la marque."}
+]},
+"m1-son":{t:"vote",q:"Le son de quelle marque reconnaissez-vous le plus vite ?",o:["Une plateforme de streaming","Un opérateur ferroviaire","Un fabricant de puces","Un système d’exploitation"],w:[6,5,2,3],x:"Un bon son de marque se reconnaît en une ou deux secondes, sans voir le logo."},
 "quiz-logo":{t:"quiz",titre:"QUIZ LOGO · QUELLE MARQUE ?",qs:[
 {q:"Quelle marque cache ce symbole ?",img:"img/hyundai.jpg",o:["Honda","Hyundai","Hitachi","Mahindra"],b:1,x:"Le H stylisé de Hyundai."},
 {q:"Quelle marque cache ce symbole ?",img:"img/yvesrocher.jpg",o:["Lush","Yves Rocher","Clarins","Nature & Découvertes"],b:1,x:"Le cercle vert à la feuille d’Yves Rocher."},

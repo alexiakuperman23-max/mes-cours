@@ -326,6 +326,12 @@ body.mtel #telapp{display:block;min-height:100vh;padding:18px 18px 40px;max-widt
 
 /* intercalaire de chapitre : « Une marque, c'est … » */
 .slide[data-c="marine"]{--bg:#0A2351;--rouge:#F0D452}
-.slide.chap .in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%}
-.slide.chap .mot{font:700 clamp(90px,14.5vw,230px)/.9 'Bebas Neue','Anton','Impact','Haettenschweiler','Arial Narrow',sans-serif;-webkit-text-stroke:.025em #F0D452;color:#F0D452;letter-spacing:.01em;text-transform:uppercase;margin:0}
-.slide.chap .bande{background:#4DA58A;color:#fff;font:700 clamp(22px,2.7vw,40px)/1 'Roboto','Arial Narrow',sans-serif;text-transform:uppercase;padding:.55em 1.4em;text-align:center;border-bottom:3px solid #e8e8e8;align-self:stretch}
+.slide.chapm .in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%}
+.slide.chapm .mot{font:700 clamp(90px,14.5vw,230px)/.9 'Bebas Neue','Anton','Impact','Haettenschweiler','Arial Narrow',sans-serif;-webkit-text-stroke:.025em #F0D452;color:#F0D452;letter-spacing:.01em;text-transform:uppercase;margin:0}
+.slide.chapm .bande{background:#4DA58A;color:#fff;font:700 clamp(22px,2.7vw,40px)/1 'Roboto','Arial Narrow',sans-serif;text-transform:uppercase;padding:.55em 1.4em;text-align:center;border-bottom:3px solid #e8e8e8;align-self:stretch}
+
+/* « Attirer l'oreille » */
+.slide.chapm .gros{font:700 clamp(70px,11vw,180px)/.95 'Bebas Neue','Anton','Impact','Haettenschweiler','Arial Narrow',sans-serif;-webkit-text-stroke:0;color:#fff;text-transform:uppercase;margin:0;text-align:center;align-self:center}
+.slide.chapm .gros b{color:#F0D452}
+.slide.chapm .casque{width:clamp(70px,9vw,130px);margin:.2em auto;display:block}
+.slide.chapm .pied{font:700 clamp(20px,2.4vw,36px)/1 'Bebas Neue','Anton','Impact','Arial Narrow',sans-serif;color:#F0D452;text-transform:uppercase;align-self:center;margin-top:.6em;letter-spacing:.02em}
