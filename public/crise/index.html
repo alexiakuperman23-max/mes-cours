@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Communication de crise – Module interactif</title>
+<meta name="claude:search" content="Diaporama interactif plein écran sur la communication de crise, en français : chapitres jaunes, diapos en aplats de couleurs vives, éléments qui apparaissent à chaque clic, frise des crises, chrono, checklists, quiz et simulateur. Navigation aux flèches du clavier.">
+<style>
+:root{--ink:#0A0A0E;--ink2:#121219;--ink3:#1B1B25;--blanc:#fff;--sous:#FFD84D;--rouge:#FF5A4F;--vert:#3BD98A;--bleu:#5AA9FF;--display:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif;--texte:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif;--mono:Menlo,'SF Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--blanc);font-family:var(--texte)}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="lib/qrcode.js"></script>
+</head>
+<body>
+<div id="haut"><span><span class="pt"></span><b>COMMUNICATION DE CRISE</b> · <i id="partie"></i></span><span id="pos"></span></div>
+<div id="stage"><div id="deck"></div></div>
+<div id="bas"><button id="som-b">Sommaire</button><span class="piste" id="piste"><i></i></span><span id="pos2"></span><button id="pv">←</button><button id="nx">→</button><button id="adm">↺ Remise à zéro</button><button class="j" id="fs">Plein écran</button></div>
+<div id="som"><h2>Sommaire</h2><ol id="som-l"></ol></div>
+<canvas id="cf"></canvas>
+
+<style>
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;background:var(--ink)}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;--bg:#2830E6;--card:rgba(0,0,0,.2);--rouge:#FF4F8B;background:var(--bg)}
+.slide[data-c="rouge"]{--bg:#F2452F;--rouge:#1B1FA8}
+.slide[data-c="sarcelle"]{--bg:#0A8A8F;--rouge:#1B1FA8}
+.slide[data-c="rose"]{--bg:#E3206F;--rouge:#1B1FA8}
+.slide[data-c="orange"]{--bg:#E85D04;--rouge:#1B1FA8}
+.slide[data-c="violet"]{--bg:#6A2BD9;--rouge:#FF4F8B}
+.slide[data-c="vert"]{--bg:#2F8F5B;--rouge:#FF4F8B}
+.slide.chap{--bg:#FFD93B;--rouge:#F2452F}
+.chap .in,.chap .kick{color:#14121c}
+.slide.on{display:block;animation:entre .5s ease both}
+@keyframes entre{from{opacity:0}to{opacity:1}}
+.slide::before{content:"";position:absolute;inset:-20%;background:radial-gradient(38% 34% at 16% 20%,rgba(255,216,77,.10),transparent 70%),radial-gradient(34% 30% at 88% 82%,rgba(255,90,79,.13),transparent 70%),radial-gradient(50% 40% at 60% 0%,rgba(255,255,255,.05),transparent 70%);animation:lueur 24s ease-in-out infinite alternate;pointer-events:none}
+@keyframes lueur{to{transform:translate3d(4%,-3%,0) rotate(3deg) scale(1.08)}}
+.in{position:absolute;inset:92px 110px 100px;display:flex;flex-direction:column;justify-content:center;gap:24px;z-index:2}
+h1,h2,h3,h4,p{margin:0}
+.kick{font-family:var(--mono);font-size:22px;letter-spacing:.03em;font-weight:700;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kick::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--rouge);animation:rec 1.6s infinite;flex:none}
+@keyframes rec{0%{box-shadow:0 0 0 0 rgba(255,90,79,.55)}100%{box-shadow:0 0 0 16px rgba(255,90,79,0)}}
+.tag{font-family:var(--mono);font-size:17px;background:rgba(0,0,0,.28);color:#fff;border-radius:99px;padding:3px 14px}
+.tag.j{color:var(--sous)}
+h2{font-family:var(--display);font-weight:800;font-size:64px;line-height:1.03;letter-spacing:-.025em;max-width:1340px}
+h2.moyen{font-size:52px}h2.petit{font-size:44px}
+h3{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1}
+.lead{font-size:32px;line-height:1.3;max-width:1240px;font-weight:600}
+mark{background:none;color:var(--sous)}
+.question{font-family:var(--display);font-weight:800;font-size:60px;line-height:1.1;display:flex;gap:24px;align-items:flex-start;max-width:1380px}
+.question::before{content:"?";flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--rouge);font-size:58px}
+.reponse{display:flex;gap:22px;align-items:baseline;border:3px solid #fff;border-radius:18px;padding:14px 26px;font-size:29px;line-height:1.28;font-weight:700;background:rgba(0,0,0,.22);max-width:1380px}
+.reponse>b{flex:none;font-family:var(--mono);font-size:20px;color:var(--sous)}
+.def{border-left:8px solid var(--rouge);padding:4px 0 4px 26px;font-size:34px;line-height:1.3;max-width:1340px;font-weight:600}
+.note{font-family:var(--mono);font-size:18px;line-height:1.4;border-left:4px solid rgba(255,255,255,.8);padding-left:14px;color:#fff;max-width:1380px}
+.pas{opacity:0;transform:translateY(30px);filter:blur(6px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
+.pas.vu{opacity:1;transform:none;filter:none}
+.grille{display:grid;gap:20px;grid-template-columns:repeat(var(--c,3),minmax(0,1fr))}
+.carte{background:var(--card);border:2px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.carte .n{font-family:var(--mono);color:var(--sous);font-size:20px;font-weight:700}
+.carte .e{font-size:54px;line-height:1}
+.carte h3{font-size:30px}.carte p{font-size:24px;line-height:1.35;color:#fff}
+.carte.j{border-color:var(--sous)}
+.chap .gros{position:absolute;right:80px;bottom:-90px;font-family:var(--display);font-weight:900;font-size:620px;line-height:1;color:transparent;-webkit-text-stroke:4px rgba(20,18,28,.22);z-index:1}
+.chap h2{font-size:110px}.chap .lead{max-width:900px}
+.cover h1{font-family:var(--display);font-weight:900;font-size:104px;line-height:.95;letter-spacing:-.035em;max-width:760px}.cover .lead,.cover .note{max-width:700px}
+.cover .ecrans{position:absolute;right:40px;top:120px;width:720px;height:620px;z-index:1;opacity:.95}
+#haut,#bas{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;padding:0 18px;font-family:var(--mono);font-size:13px;pointer-events:none}
+#haut{top:0;height:44px;justify-content:space-between}
+#haut b{color:var(--blanc)}#haut i{color:var(--sous);font-style:normal}
+#haut .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF5A4F;margin-right:8px}
+#bas{bottom:0;height:52px}
+#bas button{pointer-events:auto;background:var(--ink3);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:13px}
+#bas button.j{border-color:var(--sous);color:var(--sous)}
+#bas .piste{flex:1;height:8px;background:#222230;border-radius:9px;overflow:hidden;pointer-events:auto;cursor:pointer}
+#bas .piste i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF5A4F,var(--sous));transition:width .4s}
+#bas>.piste{padding:0!important;background:#222230!important}#haut>span,#bas>span:not(.piste){background:rgba(0,0,0,.45);padding:5px 10px;border-radius:8px}
+#som{position:fixed;inset:0;z-index:40;background:rgba(5,5,8,.95);display:none;padding:60px 8vw;overflow:auto}
+#som.on{display:block}#som h2{font-size:40px;margin-bottom:20px}
+#som ol{columns:3;gap:40px;font-size:17px;line-height:1.7;padding-left:28px}
+#som li{cursor:pointer;break-inside:avoid}#som li:hover{color:var(--sous)}#som li.ch{color:var(--sous);font-weight:700}
+.btn{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700}
+.btn:hover{border-color:var(--sous)}.btn.r{background:var(--rouge);border-color:var(--rouge)}.btn.v{border-color:var(--sous);color:var(--sous)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips .btn.on{background:var(--sous);border-color:var(--sous);color:#14121c}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{position:relative;display:flex;gap:18px;align-items:center;text-align:left;background:var(--card);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 20px;font-size:26px;font-weight:600;color:#fff}
+.opt b{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--rouge);font-size:24px}
+.opt span{flex:1;line-height:1.25}
+.opt.bon{border-color:var(--sous);border-width:3px}.opt.bon b{background:var(--sous);color:#14121c}
+.opt.mauvais{border-color:#FF5A4F;opacity:.7}
+.opt.ck{cursor:pointer;font-size:21px;padding:9px 16px}
+.opt.ck b{width:34px;height:34px;font-size:20px;background:transparent;border:2px solid #fff}
+.opt.ck.on b{background:var(--sous);border-color:var(--sous);color:#14121c}
+.opts.compact{gap:8px}.opts.compact .opt{padding:8px 16px;font-size:22px}
+.nuage{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;min-height:260px}
+.nuage button{font-family:var(--display);font-weight:800;font-size:44px;background:none;border:0;opacity:.35;transition:all .3s}
+.nuage button.on{opacity:1;color:var(--sous);transform:scale(1.15) rotate(-3deg)}
+.jauge{height:14px;border-radius:9px;background:rgba(0,0,0,.3);overflow:hidden}.jauge i{display:block;height:100%;width:0;background:var(--sous);transition:width .5s}
+.horloge{font-family:var(--mono);font-weight:700;font-size:96px;color:var(--sous)}
+
+.vid{background:#000}.vid::before{display:none}
+.vid img,.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vid video{opacity:0;pointer-events:none}.vid.ok video{opacity:1;pointer-events:auto;z-index:4}
+.vid .cap{position:absolute;left:32px;top:64px;z-index:5;font-family:var(--mono);font-size:22px;font-weight:700;background:rgba(0,0,0,.65);padding:8px 16px;border-radius:10px;display:flex;gap:12px;align-items:center}
+.vid .cap b{color:#000;background:var(--sous);border-radius:6px;padding:0 10px}
+.vid video{opacity:1!important;pointer-events:auto!important;z-index:3;bottom:0;height:calc(100% - 56px)}.vid.mc video{height:calc(100% - 150px)}.vid.mc>img{height:calc(100% - 150px)}.vid .clips{position:absolute;left:24px;right:24px;bottom:56px;z-index:6;display:flex;gap:10px;flex-wrap:wrap}.vid .clips .btn{font-size:16px;padding:8px 14px;background:rgba(0,0,0,.72)}.vid .nov{display:none!important;position:absolute;right:32px;bottom:76px;z-index:5;background:rgba(0,0,0,.7);border:2px solid var(--sous);border-radius:14px;padding:14px 20px;font-size:20px;max-width:560px;line-height:1.35}
+.vid.ok .nov{display:none}.vid.img .nov{display:none}
+.vid .nov label{display:inline-block;margin-top:8px;cursor:pointer}
+.vid.drag{outline:6px dashed var(--sous);outline-offset:-12px}
+.tc{background:#3d3d3d!important}.tc h2{font-size:150px;color:var(--sous);text-transform:uppercase;font-weight:900}.tc .lead{color:#fff}
+
+.lv .lvbody{display:flex;flex-direction:column;gap:12px;width:calc(100% - 360px)}
+.lvqr{position:absolute;right:110px;top:150px;width:290px;z-index:3;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-weight:700;font-size:20px}
+.lvqr .qrbox{background:#fff;border-radius:18px;padding:12px;width:290px;height:290px}.lvqr .qrbox svg{width:100%;height:100%;display:block}
+.lvqr .lvurl{font-family:var(--mono);font-size:15px;color:var(--sous);word-break:break-all}
+.lvr{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;background:var(--card);border:2px solid rgba(255,255,255,.16);border-radius:14px;position:relative;overflow:hidden;padding:10px 16px}
+.lvr b{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--rouge);font-size:22px;z-index:1}
+.lvr span{flex:1;z-index:1;line-height:1.2}.lvr em{font-style:normal;font-family:var(--mono);color:var(--sous);z-index:1}
+.lvr i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,216,77,.28);transition:width .5s}
+.lvr.bon{border-color:var(--sous);border-width:3px}.lvr.bon b{background:var(--sous);color:#14121c}
+.lvr.off{opacity:.45}
+.lvfoot{display:flex;gap:16px;align-items:center;font-family:var(--mono);font-size:18px}
+.lvfoot .btn{font-size:17px;padding:8px 14px}
+.lvcloud{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:center;min-height:300px;align-content:center}
+.lvcloud span{font-family:var(--display);font-weight:800;line-height:1;transition:font-size .4s}
+.lvlb{display:flex;flex-direction:column;gap:10px}
+.lvlb .lvr{font-size:28px}.lvlb .lvr b{font-family:var(--mono)}
+.joinbig{display:flex;gap:70px;align-items:center}
+.joinbig .qrbox{background:#fff;border-radius:22px;padding:16px;width:400px;height:400px;flex:none}.joinbig .qrbox svg{width:100%;height:100%;display:block}
+#adm.on{border-color:var(--sous);color:var(--sous)}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
+.fb{font-size:26px;font-weight:600;min-height:40px}
+.mbar{display:flex;align-items:center;gap:18px;font-size:28px;font-weight:700;background:none;border:0;text-align:left;width:100%}
+.mbar .t{flex:1;height:44px;background:rgba(0,0,0,.28);border-radius:12px;overflow:hidden}.mbar .t i{display:block;height:100%;background:var(--sous);border-radius:12px;transition:width .6s}
+.mbar .l{width:240px}.mbar .p{width:90px;font-family:var(--mono);color:var(--sous)}
+</style>
+
+<script>
+const $=s=>document.querySelector(s);
+const C=['','rouge','violet','sarcelle','orange','rose','vert'];
+let ci=0;const col=()=>{ci=(ci+1)%C.length;return C[ci]};
+const slides=[];
+function add(o){slides.push(o)}
+function S(p,t,body,o={}){add({p,t,c:o.c===undefined?col():o.c,cls:o.cls||'',html:`<div class="in">${body}</div>`})}
+function CH(p,n,t,l){add({p,t:t,c:'',cls:'chap',html:`<div class="gros">${n}</div><div class="in"><p class="kick">Partie ${n}</p><h2>${t}</h2><p class="lead">${l}</p></div>`})}
+
+
+const CL={'01':'Communication de crise (Europe 1)','02':'La communication de crise d’Air France','03':'Une communication de crise','04':'Clinton : le témoignage','05':'Costa Concordia : y a-t-il un pilote dans le bateau ?','06':'Vache folle : non-lieu pour Buffalo Grill','07':'Cahuzac : « depuis le début, c’est moi qui dis la vérité »','08':'Des souris dans une gigoteuse chez Carrefour','09':'Dimanche en politique : l’analyse de la gestuelle','10':'Expliquez-nous : la maladie de la vache folle','12':'Le crash du Concorde','13':'Les fails de La Redoute','14':'Macron-Trump : la politique par les gestes','15':'Valls : « Cahuzac nous a demandé pardon par texto »','16':'Le nuage de cendres de l’Eyjafjöll','17':'Sarkozy et Hollande : leurs gestes parlent','18':'Le scandale Clinton-Lewinsky','19':'TV5 Monde : « j’ai commis une faute morale »','20':'Twitter : l’outil devenu indispensable aux politiques'};
+function VID(p,page,cap,clips){const img=clips===1;
+if(img){add({p,t:'🖼 '+cap,c:'',cls:'vid img',html:`<img src="img/p${page}.jpg" alt="${cap}"><div class="cap"><b>IMAGE</b>${cap}</div>`});return}
+add({p,t:'▶ '+cap,c:'',cls:'vid'+(clips.length>1?' mc':''),html:`<img src="img/p${page}.jpg" alt="${cap}"><video controls preload="metadata" playsinline poster="img/p${page}.jpg" src="videos/v${clips[0]}.mp4"></video><div class="cap"><b>VIDÉO</b><span class="ct">${CL[clips[0]]}</span></div>${clips.length>1?`<div class="clips">${clips.map((c,i)=>`<button class="btn${i?'':' on'}" data-v="${c}">${CL[c]}</button>`).join('')}</div>`:''}`})}
+function TC(p,word,sub){add({p,t:word,c:'',cls:'tc',html:`<div class="in"><h2>${word}</h2>${sub?`<p class="lead">${sub}</p>`:''}</div>`})}
+
+const LIVE=location.protocol==='https:'||location.protocol==='http:';
+const LV={};
+const PHONE_URL=new URL('tel.html',location.href.split('#')[0].split('?')[0]).href;
+function qrSVG(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:8,margin:0,scalable:true})}catch(e){return ''}}
+function LQ(part,id,kind,title,text,opts,correct,c){LV[id]={kind,opts,correct:(correct===undefined?null:correct)};
+add({p:part,t:title,c:c||col(),cls:'lv',attrs:{lv:id},html:`<div class="in"><p class="kick">${title} <span class="tag j lvst">en attente</span></p><div class="question" style="font-size:42px;max-width:1000px">${text}</div><div class="lvbody"></div><div class="lvfoot"><span class="lvn"></span><span class="lvctl"></span></div></div><div class="lvqr"><div class="qrbox"></div><span>Scannez pour répondre</span><span class="lvurl"></span></div>`})}
+function LB(part,title,c){add({p:part,t:title,c:c||col(),cls:'lv',attrs:{lb:'1'},html:`<div class="in"><p class="kick">Classement</p><h2>${title}</h2><div class="lvlb" id="lbbox"></div><p class="note"><span class="lbn"></span></p></div>`})}
+function JOIN(){add({p:'Ouverture',t:'Rejoignez le live',c:'violet',cls:'lv',attrs:{lj:'1'},html:`<div class="in"><p class="kick">Interactif</p><div class="joinbig"><div class="qrbox"></div><div style="display:flex;flex-direction:column;gap:18px"><h2>Scannez pour participer</h2><p class="lead">Ouvrez l’appareil photo de votre téléphone, puis choisissez un pseudo.</p><p class="lvurl" style="font-family:var(--mono);font-size:20px;color:var(--sous);word-break:break-all"></p><div class="reponse"><b>CONNECTÉS</b><span class="lbn">0</span></div></div></div></div>`})}
+// ---------- COVER
+add({p:'Ouverture',t:'Couverture',c:'',cls:'cover',html:`<svg class="ecrans" viewBox="0 0 720 620" aria-hidden="true"><rect x="60" y="40" width="600" height="300" rx="22" fill="#121219" stroke="#FFD84D" stroke-opacity=".5" stroke-width="3"/><rect x="90" y="70" width="540" height="56" rx="12" fill="#FF5A4F"/><text x="115" y="108" font-family="Menlo,monospace" font-size="26" font-weight="700" fill="#fff">⚠ FLASH INFO · CRISE EN COURS</text><g fill="#fff" fill-opacity=".8"><rect x="90" y="160" width="400" height="12" rx="6"/><rect x="90" y="190" width="320" height="12" rx="6"/><rect x="90" y="220" width="360" height="12" rx="6"/></g><circle cx="540" cy="250" r="50" fill="#1b1b25" stroke="#FFD84D" stroke-width="3"/><text x="540" y="262" text-anchor="middle" font-size="30" font-family="Menlo,monospace" fill="#FFD84D">60:00</text><circle cx="520" cy="470" r="48" fill="#FFD84D"/><circle cx="590" cy="500" r="40" fill="#3BD98A"/><circle cx="650" cy="460" r="42" fill="#5AA9FF"/><circle cx="560" cy="550" r="36" fill="#FF5A4F"/><rect x="60" y="400" width="260" height="130" rx="22" fill="#121219" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><rect x="85" y="430" width="210" height="16" rx="8" fill="#FFD84D"/><rect x="85" y="462" width="150" height="14" rx="7" fill="#fff" fill-opacity=".6"/><rect x="85" y="490" width="180" height="14" rx="7" fill="#fff" fill-opacity=".35"/></svg><div class="in"><p class="kick">Module 2026 <span class="tag j">à jouer, pas à subir</span></p><h1>Crise&nbsp;: communiquer</h1><p class="lead"><mark>Comprendre la crise, réagir vite, parler juste.</mark> Un cours à explorer clic après clic.</p><p class="note">Flèches ← → ou espace pour avancer. Touchez les éléments interactifs.</p></div>`});
+
+if(LIVE)JOIN();
+// ---------- 1 REMEMBER
+S('Introduction','Si je dis crise ?',`<p class="kick">Pour commencer</p><div class="question">Si je dis CRISE… vous pensez à quoi ?</div><div class="nuage" id="nuage"></div><p class="note">Touchez les mots qui vous parlent.</p>`,{c:'bleu'});
+if(LIVE)LQ('Introduction','nuage1','cloud','Sondage','Si je dis CRISE… un mot ?',[],undefined,'bleu');
+VID('Introduction',3,'Vidéo d’ouverture',['03']);
+CH('1 · Remember','01','Remember','Une crise, c’est d’abord une mémoire collective.');
+S('1 · Remember','Frise des crises',`<p class="kick">Frise</p><h2 class="petit">Touchez une année : quelle image vous revient ?</h2><div class="chips" id="tl-chips"></div><div class="reponse" id="tl-box" style="min-height:150px"></div>`,{c:'rouge'});
+S('1 · Remember','Plus près de nous',`<p class="kick">Plus récemment</p><h2>Ils ont tous eu leur crise</h2><div class="grille"><div class="carte pas"><span class="e">🐴</span><h3>Findus</h3><p>Le « chevalgate »</p></div><div class="carte pas"><span class="e">🍫</span><h3>Ferrero</h3><p>La « taxe Nutella »</p></div><div class="carte pas"><span class="e">🏦</span><h3>Société générale</h3><p>« L’affaire Kerviel »</p></div></div>`);
+VID('1 · Remember',12,'Retour sur des crises',['05','16','06','10','12','08']);
+
+// ---------- 2 DÉFINIR
+CH('2 · Définir','02','Qu’est-ce qu’une crise ?','Définitions, objectif et caractéristiques.');
+S('2 · Définir','La crise',`<p class="kick">Définition</p><h2>Qu’est-ce qu’une crise ?</h2><div class="def pas">Un <mark>événement inattendu</mark> mettant en péril l’existence ou la réputation d’une organisation.</div><div class="def pas">Un événement, causé par un incident spécifique, qui attire l’attention des médias <mark>de manière néfaste</mark> durant un certain laps de temps.</div>`,{c:'bleu'});
+S('2 · Définir','La communication de crise',`<p class="kick">Définition</p><h2>La communication de crise</h2><div class="def pas">L’ensemble des moyens de communication engagés dans une période de difficultés aiguës.</div><p class="note pas">Ex : catastrophe, grève, accident de production, OPA…</p><div class="reponse pas"><b>OBJECTIF</b>Éviter une dégradation importante de l’image de l’entreprise.</div>`);
+S('2 · Définir','4 caractéristiques',`<p class="kick">Caractéristiques</p><h2>4 caractéristiques d’une crise</h2><div class="grille" style="--c:2"><div class="carte pas"><span class="n">01</span><h3>Ampleur</h3><p>Elle dépasse l’incident : beaucoup de monde ou un enjeu majeur.</p></div><div class="carte pas"><span class="n">02</span><h3>Immédiateté</h3><p>Une attention immédiate est requise.</p></div><div class="carte pas"><span class="n">03</span><h3>Vitesse</h3><p>Il faut s’occuper du problème rapidement.</p></div><div class="carte pas"><span class="n">04</span><h3>Extériorité du contrôle</h3><p>La crise échappe à votre contrôle : médias, public, événements.</p></div></div>`);
+
+// ---------- 3 PHASES
+CH('3 · Les phases','03','Les 4 phases','Du premier signal à la cicatrisation.');
+const PH=[['Préliminaire','Les premiers signaux d’alerte apparaissent.','Ex : premières plaintes de consommateurs, un accident, un krach…'],['Aiguë','L’événement survient et la crise éclate.','La montée en intensité est souvent rapide, mais inégale selon les informations diffusées progressivement.'],['Chronique','La crise a atteint son apogée et sa représentation médiatique se réduit.','Quand l’information est totale, un sujet perd de son intérêt. Un événement plus grave éclipse aussi toute crise de rang inférieur.'],['Cicatrisation','La crise a disparu et les médias n’en font plus écho.','Mais une crise ne disparaît jamais vraiment… internet, médias, consommateurs.']];
+PH.forEach((p,i)=>S('3 · Les phases','Phase '+(i+1)+' · '+p[0],`<p class="kick">Phase ${i+1} sur 4</p><h2>${p[0]}</h2><svg class="pc" data-i="${i}" viewBox="0 0 600 190" style="width:900px;height:285px"></svg><div class="def pas">${p[1]}</div><p class="lead pas" style="font-size:28px">${p[2]}</p>`));
+VID('3 · Les phases',19,'Après la crise : la cicatrisation',['02']);
+S('3 · Les phases','Prévenir plutôt que subir',`<p class="kick">Principe central</p><h2>Prévenir plutôt que subir</h2><div class="grille" style="--c:4"><div class="carte pas"><span class="e">🔭</span><h3>Anticiper</h3></div><div class="carte pas"><span class="e">🛡</span><h3>Se préparer</h3></div><div class="carte pas"><span class="e">⚡</span><h3>Réagir vite</h3></div><div class="carte pas"><span class="e">🏁</span><h3>Conclure</h3></div></div>`,{c:'violet'});
+S('3 · Les phases','3 étapes',`<p class="kick">Les étapes d’une crise</p><h2>3 étapes médiatiques</h2><div class="grille"><div class="carte pas"><span class="n">1</span><h3>L’émergence</h3><p>Elle fait l’actualité. Le public se demande : « que s’est-il passé ? »</p></div><div class="carte pas"><span class="n">2</span><h3>La réputation se forme</h3><p>Étape cruciale : en bien ou en mal. Les médias scrutent les victimes et la gestion de crise.</p></div><div class="carte pas"><span class="n">3</span><h3>La résolution</h3><p>Fin de la crise. Ex : enquête publique, audience parlementaire.</p></div></div>`,{c:'rose'});
+S('3 · Les phases','Question d’image',`<p class="kick">À retenir</p><h2 style="font-size:110px">Au final, tout est une question d’<mark>image</mark>.</h2>`,{c:'bleu'});
+
+// ---------- 4 VÉRITÉS
+CH('4 · Les 4 vérités','04','Les 4 vérités','« C’est ça qui est la vérité… »');
+S('4 · Les 4 vérités','Vérité 1',`<p class="kick">Vérité n°1</p><h2 style="font-size:96px">Vous allez commencer par <mark>souffrir</mark></h2><div class="def pas">« Il faut 20 ans pour bâtir une réputation et 5 minutes pour l’anéantir. »</div>`,{c:'rouge'});
+S('4 · Les 4 vérités','Vérité 2',`<p class="kick">Vérité n°2</p><h2 style="font-size:96px"><mark>Gentil</mark> ou <mark>méchant</mark> ?</h2><div class="def pas">Les actions entreprises au début d’une crise décideront du rôle qui vous sera attribué par les médias.</div>`,{c:'violet'});
+S('4 · Les 4 vérités','Vérité 3 + chrono',`<p class="kick">Vérité n°3</p><h2>Communiquer <mark>immédiatement</mark></h2><div class="def pas" style="font-size:30px">Déclaration publique dans l’heure. Si vous présentez vous-même l’information, les journalistes vous verront comme une source principale. L’absence de réaction est souvent perçue comme un signe de culpabilité.</div><div class="ctl pas" style="display:flex;gap:24px;align-items:center"><div class="horloge" id="clock">60:00</div><button class="btn r" id="clk-go">Lancer le chrono</button><button class="btn" id="clk-rs">Reset</button><span id="clk-msg" style="font-size:22px;font-weight:600"></span></div>`,{c:'sarcelle'});
+S('4 · Les 4 vérités','Vérité 4',`<p class="kick">Vérité n°4</p><h2 style="font-size:96px">Le porte-parole en dit <mark>long</mark></h2><div class="def pas">Le porte-parole que vous choisissez envoie un message en lui-même.</div>`,{c:'orange'});
+
+// ---------- 5 CIBLES & MESSAGE
+CH('5 · Cibles & message','05','Cibles et message','À qui parle-t-on, et comment ?');
+S('5 · Cibles & message','Les cibles',`<p class="kick">Les cibles</p><h2 class="moyen">« Quand vous entendez le tonnerre, c’est trop tard pour construire l’arche. »</h2><p class="lead" style="font-size:26px">Anticipez : un message par public. Touchez une cible.</p><div class="chips" id="cib-chips"></div><div class="reponse" id="cib-box" style="min-height:130px"></div>`,{c:'bleu'});
+S('5 · Cibles & message','Le message',`<p class="kick">Votre message</p><h2 class="petit">Cochez ce que vous maîtrisez</h2><div class="opts compact" id="ck-msg" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px"></div>`,{c:'rose'});
+S('5 · Cibles & message','Voix et non-verbal',`<p class="kick">Votre voix et votre corps</p><h2 class="petit">Cochez ce que vous maîtrisez</h2><div class="opts compact" id="ck-nv" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px"></div><div style="display:flex;align-items:center;gap:20px"><b style="font-size:48px;color:var(--sous)" id="ck-score">0/18</b><div class="jauge" style="flex:1"><i id="ck-bar"></i></div><span id="ck-txt" style="font-size:20px;font-weight:600;width:520px"></span></div>`,{c:'vert'});
+
+// ---------- 6 STRATÉGIES
+CH('6 · Stratégies','06','3 stratégies','Accepter, transférer ou refuser ?');
+S('6 · Stratégies','Les 3 stratégies',`<p class="kick">Trois façons de réagir</p><h2>Accepter, transférer ou refuser ?</h2><div class="grille"><div class="carte pas"><span class="e">🤝</span><h3>Reconnaissance</h3><p>Accepter la crise le plus vite possible, en devançant la presse. Communication claire et ferme.</p></div><div class="carte pas"><span class="e">↪️</span><h3>Projet latéral</h3><p>Changer l’angle de vue : « C’est pas moi, c’est lui, tout le monde est dans le même cas ! »</p></div><div class="carte pas"><span class="e">🤐</span><h3>Refus</h3><p>Le silence : affirmer qu’il n’y a pas de crise.</p></div></div>`,{c:'violet'});
+VID('6 · Stratégies',50,'Stratégie de reconnaissance',['13']);
+if(LIVE){[['« Nous reconnaissons le problème et rappelons tous les produits dès ce soir. »',0],['« Ce n’est pas notre usine, c’est le fournisseur, et tout le secteur est concerné. »',1],['« Il n’y a aucun problème, circulez. »',2],['« Nous parlons avant la presse : voici ce qui s’est passé et ce que nous faisons. »',0],['« Le vrai scandale est ailleurs, regardez nos concurrents. »',1]].forEach((q,i)=>LQ('6 · Stratégies','sd'+(i+1),'poll','Mini-défi '+(i+1)+'/5','Quelle stratégie ? '+q[0],['Reconnaissance','Projet latéral','Refus'],q[1],'orange'))}else{S('6 · Stratégies','Mini-défi',`<p class="kick">Mini-défi</p><div id="sdef" style="display:flex;flex-direction:column;gap:20px"></div>`,{c:'orange'});}
+
+// ---------- 7 MÉDIAS
+CH('7 · Médias','07','Médias et non-verbal','Sous le feu des caméras.');
+S('7 · Médias','Politique et crise',`<p class="kick">Politique & crise</p><h2 style="font-size:96px">La politique et la règle des <mark>3 L</mark>…</h2>`,{c:'violet'});VID('7 · Médias',56,'Politique et crise',['01']);
+S('7 · Médias','Ce que veulent les médias',`<p class="kick">Les médias</p><h2>Ce qu’ils veulent savoir</h2><div class="grille"><div class="carte pas"><span class="e">⏰</span><p>Que vous comprenez <b>l’importance et l’urgence</b> de la situation.</p></div><div class="carte pas"><span class="e">🔎</span><p>Que vous comprenez <b>ce dont on vous accuse</b> et l’ampleur du problème.</p></div><div class="carte pas"><span class="e">🛠</span><p>Surtout, que vous pouvez <b>gérer la crise avec succès</b>.</p></div></div><p class="note pas">Études de cas à analyser en groupe : Nafissatou · Monica · Cahuzac · #Covfefe.</p>`,{c:'rouge'});
+TC('7 · Médias','ITW TV','Interview télévisée');TC('7 · Médias','Nafissatou');VID('7 · Médias',61,'Nafissatou',['19']);TC('7 · Médias','Monica');VID('7 · Médias',63,'Monica',['18','04']);TC('7 · Médias','ITW Radio','Interview radio');TC('7 · Médias','Cahuzac','Story');VID('7 · Médias',67,'Cahuzac story',['07','15']);TC('7 · Médias','Réseaux…');VID('7 · Médias',70,'Réseaux',['20']);TC('7 · Médias','#Covfefe');VID('7 · Médias',72,'#Covfefe : le tweet',1);VID('7 · Médias',73,'Un tweet de BFMTV',1);
+S('7 · Médias','Mehrabian',`<p class="kick">Le non-verbal</p><h2 class="moyen">Le ratio de Mehrabian : 7 / 38 / 55</h2><div id="meh" style="display:flex;flex-direction:column;gap:14px"></div><div class="reponse" id="meh-box">Touchez une barre.</div><p class="note">Ratio à nuancer : il concerne l’interprétation des émotions et attitudes, pas tous les messages.</p>`,{c:'bleu'});
+S('7 · Médias','Gestes',`<p class="kick">En politique</p><h2 class="moyen">Décoder les gestes</h2><div class="chips" id="ges-chips"></div><div class="reponse" id="ges-box" style="min-height:130px"></div><p class="note">Aussi : la voix (ton, débit), rester debout (« je vous domine »), le sourire qui exprime la compétence.</p>`,{c:'sarcelle'});
+VID('7 · Médias',84,'Le non-verbal à l’écran',['09','17','14']);TC('7 · Médias','La vie, la vraie','Pensez aux accessoires, pensez à l’attitude, toujours…');
+
+// ---------- 8 QUIZ / 9 SIM
+CH('8 · Quiz','08','Quiz','8 questions pour tester vos acquis.');
+if(LIVE){[['Dans quel délai viser une première déclaration publique ?',['Sous 48 h','Dans l’heure','Après l’enquête'],1],['Quelle phase correspond à l’apogée puis à la baisse de l’écho médiatique ?',['Préliminaire','Aiguë','Chronique'],2],['Le principe central du cours ?',['Prévenir plutôt que subir','Attendre et voir','Tout nier'],0],['L’absence de réaction est souvent perçue comme…',['De la sérénité','Un signe de culpabilité','De la prudence'],1],['« C’est pas moi, c’est lui » = stratégie…',['de reconnaissance','de transfert','du silence'],1],['Durée idéale d’une réponse en interview ?',['30 secondes ou moins','3 minutes','Le temps qu’il faut'],0],['Devancer la presse et accepter la crise, c’est…',['L’acceptation','Le refus','Le projet latéral'],0],['Dans Mehrabian, le sens des mots pèse…',['7 %','38 %','55 %'],0]].forEach((q,i)=>LQ('8 · Quiz','q'+(i+1),'poll','Quiz '+(i+1)+'/8',q[0],q[1],q[2],'violet'));LB('8 · Quiz','Classement du quiz','rose')}else{S('8 · Quiz','Quiz',`<p class="kick" id="qk">Question</p><div id="qz" style="display:flex;flex-direction:column;gap:20px"></div>`,{c:'violet'});}
+CH('9 · Au boulot','09','Au boulot','Une crise à gérer, à vous de jouer.');
+VID('9 · Au boulot',91,'Au boulot !',1);
+S('9 · Au boulot','Simulateur',`<p class="kick">Simulateur</p><div id="sim" style="display:flex;flex-direction:column;gap:20px"></div>`,{c:'rose'});
+S('Fin','À vous',`<p class="kick">À retenir</p><h2 style="font-size:84px">Anticiper. Se préparer. <mark>Réagir vite.</mark> Conclure.</h2><p class="lead">Dans l’heure, un porte-parole calme, un message par cible.</p>`,{c:'bleu'});
+VID('Fin',92,'The End',1);
+
+// ---------- build
+const deck=$('#deck');
+slides.forEach((s,i)=>{const e=document.createElement('section');e.className='slide '+s.cls;if(s.c)e.dataset.c=s.c;e.dataset.p=s.p;e.dataset.t=s.t;if(s.attrs)Object.assign(e.dataset,s.attrs);e.innerHTML=s.html;deck.appendChild(e)});
+const SL=[...document.querySelectorAll('.slide')];
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+let cur=0;
+function show(i,back){document.querySelectorAll('video').forEach(v=>v.pause());cur=Math.max(0,Math.min(SL.length-1,i));SL.forEach((e,j)=>e.classList.toggle('on',j===cur));
+$('#partie').textContent=SL[cur].dataset.p;$('#pos').textContent=(cur+1)+' / '+SL.length;$('#pos2').textContent=(cur+1)+' / '+SL.length;
+$('#piste i').style.width=((cur+1)/SL.length*100)+'%';
+if(back)SL[cur].querySelectorAll('.pas').forEach(p=>p.classList.add('vu'));
+try{history.replaceState(null,'','#'+cur)}catch(e){}if(typeof liveEnter==='function'){liveEnter();poll()}}
+function next(){const p=SL[cur].querySelector('.pas:not(.vu)');if(p){p.classList.add('vu');return}
+ const sl=SL[cur];if(typeof LIVE!=='undefined'&&LIVE&&ADMIN&&sl.dataset.lv&&liveSt&&liveSt.status==='open'){adm(LV[sl.dataset.lv].kind==='poll'?'reveal':'close').then(poll);return}
+ show(cur+1)}
+function prev(){show(cur-1,true)}
+$('#nx').onclick=next;$('#pv').onclick=prev;
+addEventListener('keydown',e=>{if($('#som').classList.contains('on')){if(e.key==='Escape')$('#som').classList.remove('on');return}
+if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}});
+$('#piste').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();show(Math.floor((e.clientX-r.left)/r.width*SL.length))};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#som-l').innerHTML=SL.map((e,i)=>`<li class="${e.classList.contains('chap')?'ch':''}" data-i="${i}">${i+1}. ${e.dataset.t}</li>`).join('');
+$('#som-b').onclick=()=>$('#som').classList.add('on');
+$('#som').onclick=e=>{const l=e.target.closest('li');if(l){$('#som').classList.remove('on');show(+l.dataset.i)}else if(e.target.id==='som')$('#som').classList.remove('on')};
+const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h);
+// tap on slide background advances? no: keep explicit controls.
+
+document.querySelectorAll('.vid:not(.img)').forEach(sl=>{const v=sl.querySelector('video');
+sl.querySelectorAll('.clips .btn').forEach(b=>b.onclick=()=>{sl.querySelectorAll('.clips .btn').forEach(x=>x.classList.toggle('on',x===b));v.src='videos/v'+b.dataset.v+'.mp4';sl.querySelector('.ct').textContent=b.textContent;v.load();v.play().catch(()=>{})});
+sl.addEventListener('keydown',e=>e.stopPropagation())});
+
+// ---------- LIVE ENGINE (salle WebSocket du site)
+var ROOM='crise-2026',rc=null,Qcur=null,ADMIN=LIVE,liveSt=null,EPOCH=null,CONN=false;
+try{EPOCH=localStorage.getItem('crise-ep')}catch(e){}
+if(!EPOCH){EPOCH=String(Date.now());try{localStorage.setItem('crise-ep',EPOCH)}catch(e){}}
+function RC(room,onChange){let ws=null,me=null,conn=false,pres={};const peers=new Map(),when=new Map();
+  function open(){try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(room))}catch(e){setTimeout(open,3000);return}
+    ws.onopen=()=>{conn=true;onChange('conn',true);ws.send(JSON.stringify({t:'p',p:pres}))};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.t==='hello'){me=m.you;peers.clear();when.clear();(m.peers||[]).forEach(x=>{peers.set(x.id,x.p||{});when.set(x.id,Date.now())});onChange('peers')}
+      else if(m.t==='u'){peers.set(m.peer,m.p||{});when.set(m.peer,Date.now());onChange('peers')}
+      else if(m.t==='l'){peers.delete(m.peer);when.delete(m.peer);onChange('peers')}};
+    ws.onclose=()=>{conn=false;me=null;onChange('conn',false);setTimeout(open,1500)};ws.onerror=()=>{}}
+  open();setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"t":"ping"}')},25000);
+  return{set(p){Object.assign(pres,p);if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',p:pres}))},peers:()=>peers,when:()=>when,me:()=>me}}
+function pubQ(q){if(!q)return null;const o={id:q.id,kind:q.kind,n:q.n,status:q.status,opened:q.opened};if(q.status==='revealed'&&q.correct!=null)o.correct=q.correct;return o}
+function sceneSet(q){Qcur=q;if(rc)rc.set({role:'scene',ep:EPOCH,q:pubQ(q)})}
+function adm(op,x){
+  if(op==='open'){sceneSet({id:x.id,kind:x.kind,n:x.n,correct:x.correct,status:'open',opened:Date.now()})}
+  else if((op==='close'||op==='reveal')&&Qcur){Qcur.status=op==='close'?'closed':'revealed';sceneSet(Qcur)}
+  else if(op==='reset'){EPOCH=String(Date.now());try{localStorage.setItem('crise-ep',EPOCH)}catch(e){}sceneSet(null)}
+  return Promise.resolve({ok:true})}
+function tels(){const m=new Map();if(!rc)return m;for(const p of rc.peers().values()){if(p&&p.role==='tel'&&p.pid&&p.ep===EPOCH)m.set(p.pid,p)}return m}
+if(LIVE){
+  rc=RC(ROOM,(k,v)=>{if(k==='conn'){CONN=v;if(v)rc.set({role:'scene',ep:EPOCH,q:pubQ(Qcur)})}poll()});
+  const b=$('#adm');if(b){let t=0;b.onclick=()=>{if(Date.now()-t>3000){t=Date.now();b.textContent='Tout effacer ?';setTimeout(()=>b.textContent='↺ Remise à zéro',3000);return}t=0;b.textContent='↺ Remise à zéro';adm('reset');poll()}}
+  document.querySelectorAll('.lvqr .qrbox,.joinbig .qrbox').forEach(e=>e.innerHTML=qrSVG(PHONE_URL));
+  document.querySelectorAll('.lvurl').forEach(e=>e.textContent=PHONE_URL.replace(/^https?:\/\//,''));
+  document.querySelectorAll('.lvctl').forEach(el=>{el.innerHTML='<button class="btn r" data-o="open">Ouvrir</button><button class="btn" data-o="close">Fermer</button><button class="btn v" data-o="reveal">Révéler</button>';el.style.display='flex';el.style.gap='10px';
+    el.onclick=e=>{const o=e.target.dataset.o;if(!o)return;const sl=e.target.closest('.slide');const id=sl.dataset.lv;if(o==='open'){const L=LV[id];adm('open',{id,kind:L.kind,n:L.opts.length||2,correct:L.correct})}else adm(o);poll()}});
+  liveEnter()}
+function liveEnter(){const sl=SL[cur];if(!LIVE||!rc||!sl||!sl.dataset.lv)return;const id=sl.dataset.lv,L=LV[id];if(!Qcur||Qcur.id!==id)adm('open',{id,kind:L.kind,n:L.opts.length||2,correct:L.correct});poll()}
+const LETT='ABCDEFGH';
+function stTxt(q,id){if(!CONN)return 'hors ligne';if(!q||q.id!==id)return 'en attente';return q.status==='open'?'● vote ouvert':q.status==='closed'?'vote clos':'réponse révélée'}
+function poll(){if(!LIVE||!rc)return;const sl=SL[cur];if(!sl)return;
+  try{const T=tels();
+  if(sl.dataset.lv){const id=sl.dataset.lv,L=LV[id];const q=Qcur&&Qcur.id===id?Qcur:null;liveSt=q;
+    let total=0;const counts=L.opts.map(()=>0),wc={};
+    for(const p of T.values()){const v=p.a&&p.a[id];if(v===undefined||v===null)continue;total++;if(L.kind==='poll'){if(counts[v]!==undefined)counts[v]++}else{const w=String(v).toLowerCase().slice(0,30);wc[w]=(wc[w]||0)+1}}
+    sl.querySelector('.lvst').textContent=stTxt(Qcur,id);
+    sl.querySelector('.lvn').textContent=(q?total+' réponse'+(total>1?'s':''):'')+' · '+T.size+' connecté'+(T.size>1?'s':'');
+    const body=sl.querySelector('.lvbody');
+    if(L.kind==='poll'){const mx=Math.max(1,...counts);const rev=q&&q.status==='revealed';
+      if(body.children.length!==L.opts.length){body.innerHTML=L.opts.map((o,i)=>`<div class="lvr"><i></i><b>${LETT[i]}</b><span></span><em>0</em></div>`).join('');body.querySelectorAll('span').forEach((e,i)=>e.textContent=L.opts[i])}
+      body.querySelectorAll('.lvr').forEach((row,i)=>{row.querySelector('i').style.width=(counts[i]/mx*100)+'%';row.querySelector('em').textContent=counts[i];row.classList.toggle('bon',!!rev&&L.correct===i);row.classList.toggle('off',!!rev&&L.correct!=null&&L.correct!==i)})}
+    else{const w=Object.entries(wc).map(([w,c])=>({w,c})).sort((a,b)=>b.c-a.c||(a.w<b.w?-1:1)).slice(0,40);body.className='lvbody lvcloud';body.style.width='calc(100% - 360px)';const mx=Math.max(1,...w.map(x=>x.c));const sig=JSON.stringify(w);if(body.dataset.sig!==sig){body.dataset.sig=sig;body.innerHTML='';w.forEach((x,i)=>{const e=document.createElement('span');e.textContent=x.w;e.style.fontSize=(30+x.c/mx*60)+'px';e.style.color=['#fff','#FFD84D','#fff','#FF4F8B'][i%4];body.appendChild(e)})}}
+  }else if(sl.dataset.lb){const top=[...T.values()].sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,10);const box=sl.querySelector('#lbbox');const mx=Math.max(1,...top.map(t=>t.sc||0));box.innerHTML='';top.forEach((t,i)=>{const row=document.createElement('div');row.className='lvr'+(i===0?' bon':'');row.innerHTML='<i></i><b></b><span></span><em></em>';row.querySelector('i').style.width=((t.sc||0)/mx*100)+'%';row.querySelector('b').textContent=i+1;row.querySelector('span').textContent=String(t.name||'').slice(0,20);row.querySelector('em').textContent=(t.sc||0)+' pts';box.appendChild(row)});sl.querySelector('.lbn').textContent=T.size+' joueur'+(T.size>1?'s':'')}
+  else if(sl.dataset.lj){sl.querySelector('.lbn').textContent=T.size}
+  }catch(e){}}
+setInterval(poll,700);
+// ---------- widgets
+function confetti(){const c=$('#cf'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=[...Array(90)].map(()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,c:`hsl(${Math.random()*360},90%,60%)`,r:Math.random()*6+3}));let f=0;(function t(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;g.fillStyle=p.c;g.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++f<80)requestAnimationFrame(t);else g.clearRect(0,0,c.width,c.height)})()}
+const AS=['Peur','Médias','Image dégradée','Urgence','Porte-parole','Rumeur','Silence','Scandale','Réseaux sociaux'];
+$('#nuage').innerHTML=AS.map(a=>`<button>${a}</button>`).join('');
+$('#nuage').onclick=e=>{if(e.target.tagName==='BUTTON')e.target.classList.toggle('on')};
+const T=[['1996','Crise de la vache folle','Crise sanitaire majeure : la confiance dans la chaîne alimentaire s’effondre.'],['1998','Air France : refus d’embarquer un adulte trisomique','Une décision de terrain devient un sujet d’image nationale.'],['1999','Erika (TOTAL) · Dioxine supposée (Coca)','Pollution et rumeur sanitaire : deux crises très différentes.'],['2000','Crash du Concorde à Roissy, 113 morts','Une catastrophe où la communication s’adresse d’abord aux victimes.'],['2001','Explosion d’AZF · World Trade Center','Crise industrielle et choc mondial la même année.'],['2002','Buffalo Grill et la viande britannique','Un doute sur l’origine de la viande frappe une enseigne.'],['2003','Canicule en France, 12 000 décès','Une crise de gestion publique et d’anticipation.'],['2004','Supersize Me, McDo','Un documentaire peut déclencher une crise d’image.'],['2006','Grippe aviaire','Peur sanitaire amplifiée par les médias.'],['2008','Crise bancaire internationale','Crise de confiance dans tout un secteur.'],['2009','H1N1 · Vol Rio-Paris · France Télécom','Santé publique, accident aérien, crise sociale en entreprise.'],['2010','Nuage islandais','Un événement naturel paralyse le trafic aérien.'],['2011','Fukushima · Médiator · 3 jours de silence Blackberry','Le silence aussi est une communication, et elle coûte cher.'],['2012','Naufrage du Concordia','Crise de sécurité et de commandement, filmée en direct.']];
+$('#tl-chips').innerHTML=T.map((t,i)=>`<button class="btn" data-i="${i}">${t[0]}</button>`).join('');
+function tl(i){document.querySelectorAll('#tl-chips .btn').forEach((c,j)=>c.classList.toggle('on',i===j));$('#tl-box').innerHTML=`<b>${T[i][0]}</b><span><b style="font-size:34px;display:block">${T[i][1]}</b>${T[i][2]}</span>`}
+$('#tl-chips').onclick=e=>{if(e.target.dataset.i)tl(+e.target.dataset.i)};tl(0);
+function curve(svg,i){const pts=[[20,170],[100,150],[200,30],[280,70],[360,95],[450,140],[580,160]];const d='M'+pts.map(p=>p.join(',')).join(' L');const m=[[100,150],[200,30],[360,95],[520,150]][i];
+svg.innerHTML=`<path d="${d}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><path d="${d}" fill="none" stroke="#FFD84D" stroke-width="5" style="clip-path:inset(0 ${100-[18,40,68,100][i]}% 0 0)"/><circle cx="${m[0]}" cy="${m[1]}" r="11" fill="#fff"/>`}
+document.querySelectorAll('svg.pc').forEach(v=>curve(v,+v.dataset.i));
+let tm=null,left=3600;
+function fmt(){const m=Math.floor(left/60),s=left%60;$('#clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('#clk-msg').textContent=left>2400?'Le silence se remarque déjà…':left>1200?'Les journalistes cherchent d’autres sources.':left>0?'Parlez maintenant.':'Délai dépassé : silence = culpabilité.'}
+$('#clk-go').onclick=()=>{clearInterval(tm);tm=setInterval(()=>{left=Math.max(0,left-30);fmt();if(!left)clearInterval(tm)},500)};
+$('#clk-rs').onclick=()=>{clearInterval(tm);left=3600;fmt();$('#clk-msg').textContent=''};fmt();$('#clk-msg').textContent='Accéléré : 1 s ≈ 1 min.';
+const CI=[['Interne','Salariés','Ils l’apprennent souvent en même temps que la presse. Informez-les d’abord : ce sont vos premiers ambassadeurs.'],['Clients','Clients','Ils veulent savoir s’ils sont en danger, quoi faire, qui contacter.'],['Actionnaires','Actionnaires','Impact financier, plan d’action, capacité à reprendre le contrôle.'],['Associations','Associations de consommateurs','Transparence, responsabilité et mesures concrètes.'],['Médias','Médias','Des faits, un porte-parole, des chiffres, la preuve que vous gérez.']];
+$('#cib-chips').innerHTML=CI.map((c,i)=>`<button class="btn" data-i="${i}">${c[0]}</button>`).join('');
+function cib(i){document.querySelectorAll('#cib-chips .btn').forEach((c,j)=>c.classList.toggle('on',i===j));$('#cib-box').innerHTML=`<b>${CI[i][1]}</b><span>${CI[i][2]}</span>`}
+$('#cib-chips').onclick=e=>{if(e.target.dataset.i)cib(+e.target.dataset.i)};cib(0);
+const M=['Chaque réponse comporte au moins un message.','Mes messages collent aux besoins du public.','J’utilise une anecdote, un chiffre, une petite phrase.','Je reconnais les questions pièges.','Je reste calme, sans être sur la défensive.','Mes réponses durent 30 s ou moins.','J’utilise des mots de tous les jours.','Je m’adresse à ma « personne cible ».','Je commence par l’essentiel.','Questions ouvertes : « quoi + pourquoi ».'];
+const N=['Je varie ton, débit et volume.','Je suis chaleureux et naturel.','Je projette un enthousiasme approprié.','Je regarde dans les yeux.','Mes gestes sont naturels.','Mes postures ne sont ni passives ni arrogantes.','J’évite les « euh » et les tics.','Ma tenue convient à la télé.'];
+const mk=(id,a)=>$(id).innerHTML=a.map(t=>`<button class="opt ck"><b></b><span>${t}</span></button>`).join('');
+mk('#ck-msg',M);mk('#ck-nv',N);
+function sc(){const n=document.querySelectorAll('.opt.ck.on').length;$('#ck-score').textContent=n+'/18';$('#ck-bar').style.width=(n/18*100)+'%';$('#ck-txt').textContent=n<6?'Choisissez 3 points à travailler.':n<13?'Bonne base, continuez.':'Prêt pour l’interview.'}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt.ck');if(o){o.classList.toggle('on');o.querySelector('b').textContent=o.classList.contains('on')?'✓':'';sc()}});sc();
+const SQ=[['« Nous reconnaissons le problème et rappelons tous les produits dès ce soir. »',0],['« Ce n’est pas notre usine, c’est le fournisseur, et tout le secteur est concerné. »',1],['« Il n’y a aucun problème, circulez. »',2],['« Nous parlons avant la presse : voici ce qui s’est passé et ce que nous faisons. »',0],['« Le vrai scandale est ailleurs, regardez nos concurrents. »',1]];
+const SN=['Reconnaissance','Projet latéral','Refus'];
+let sq=0,ss=0;
+function sdef(){const el=$('#sdef');if(!el)return;if(sq>=SQ.length){el.innerHTML=`<h2>Score : ${ss}/${SQ.length}</h2><div><button class="btn r" id="rj">Rejouer</button></div>`;$('#rj').onclick=()=>{sq=0;ss=0;sdef()};if(ss>=4)confetti();return}
+el.innerHTML=`<div class="question" style="font-size:44px">${SQ[sq][0]}</div><div class="opts">${SN.map((s,i)=>`<button class="opt" data-i="${i}"><b>${'ABC'[i]}</b><span>${s}</span></button>`).join('')}</div><div class="fb" id="sf"></div>`}
+if($('#sdef'))$('#sdef').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ok=+b.dataset.i===SQ[sq][1];if(ok)ss++;document.querySelectorAll('#sdef .opt').forEach((o,i)=>{o.disabled=true;if(i===SQ[sq][1])o.classList.add('bon')});$('#sf').innerHTML=(ok?'✅ Exact. ':'❌ Plutôt : '+SN[SQ[sq][1]]+'. ')+'<button class="btn" id="sn">Suivant →</button>';$('#sn').onclick=()=>{sq++;sdef()}};sdef();
+const MB=[['Visuel',55,'Posture, regard, gestes, tenue : 55 % de l’interprétation.'],['Ton et voix',38,'Modulez, variez le débit : 38 %.'],['Sens des mots',7,'Les mots seuls : 7 %. Mais sans mots justes, le reste ne sauve rien.']];
+$('#meh').innerHTML=MB.map((m,i)=>`<button class="mbar" data-i="${i}"><span class="l">${m[0]}</span><span class="t"><i style="width:0" data-w="${m[1]}"></i></span><span class="p">${m[1]} %</span></button>`).join('');
+setTimeout(()=>document.querySelectorAll('#meh i').forEach(i=>i.style.width=i.dataset.w+'%'),300);
+$('#meh').onclick=e=>{const b=e.target.closest('.mbar');if(b)$('#meh-box').textContent=MB[b.dataset.i][2]};
+const G=[['Mains dans les poches','Il se cache, exprime de la nonchalance.'],['Doigts en faisceau','On porte le message d’un groupe.'],['Objet en main','Permet de rester calme et de gérer la pression.'],['Paumes vers le haut','Il tente de rallier le public : geste de supplication.'],['Index levé','Le « Je », l’affirmation et l’autorité : le geste du leader. Peut signaler une situation d’adversité.']];
+$('#ges-chips').innerHTML=G.map((g,i)=>`<button class="btn" data-i="${i}">${g[0]}</button>`).join('');
+function ges(i){document.querySelectorAll('#ges-chips .btn').forEach((c,j)=>c.classList.toggle('on',i===j));$('#ges-box').innerHTML=`<b>${G[i][0]}</b><span>${G[i][1]}</span>`}
+$('#ges-chips').onclick=e=>{if(e.target.dataset.i)ges(+e.target.dataset.i)};ges(0);
+const Q=[['Dans quel délai viser une première déclaration publique ?',['Sous 48 h','Dans l’heure','Après l’enquête'],1],['Quelle phase correspond à l’apogée puis à la baisse de l’écho médiatique ?',['Préliminaire','Aiguë','Chronique'],2],['Le principe central du cours ?',['Prévenir plutôt que subir','Attendre et voir','Tout nier'],0],['L’absence de réaction est souvent perçue comme…',['De la sérénité','Un signe de culpabilité','De la prudence'],1],['« C’est pas moi, c’est lui » = stratégie…',['de reconnaissance','de transfert','du silence'],1],['Durée idéale d’une réponse en interview ?',['30 secondes ou moins','3 minutes','Le temps qu’il faut'],0],['Devancer la presse et accepter la crise, c’est…',['L’acceptation','Le refus','Le projet latéral'],0],['Dans Mehrabian, le sens des mots pèse…',['7 %','38 %','55 %'],0]];
+let qi=0,qs=0;
+function quiz(){if(!$('#qz'))return;const q=Q[qi];if(!q){$('#qk').textContent='Résultat';$('#qz').innerHTML=`<h2>${qs}/${Q.length}</h2><p class="lead">${qs>6?'Excellent !':qs>3?'Pas mal, relisez les 4 vérités.':'Reprenez le module depuis le début.'}</p><div><button class="btn r" id="rq">Rejouer</button></div>`;$('#rq').onclick=()=>{qi=0;qs=0;quiz()};if(qs>6)confetti();return}
+$('#qk').textContent=`Question ${qi+1} / ${Q.length}`;$('#qz').innerHTML=`<div class="question" style="font-size:46px">${q[0]}</div><div class="opts">${q[1].map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABC'[i]}</b><span>${o}</span></button>`).join('')}</div><div class="fb" id="qf"></div>`}
+if($('#qz'))$('#qz').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled||!Q[qi])return;const ok=+b.dataset.i===Q[qi][2];if(ok){qs++;confetti()}document.querySelectorAll('#qz .opt').forEach((o,i)=>{o.disabled=true;if(i===Q[qi][2])o.classList.add('bon');else if(o===b)o.classList.add('mauvais')});$('#qf').innerHTML=(ok?'✅ Bravo. ':'❌ Réponse : '+Q[qi][1][Q[qi][2]]+'. ')+'<button class="btn" id="qn">Suivant →</button>';$('#qn').onclick=()=>{qi++;quiz()}};quiz();
+const SIM=[{t:'Phase préliminaire : des clients signalent des malaises après un lot de biscuits. Que faites-vous ?',o:[['Vérifier en interne, préparer un message et un porte-parole',2,'Anticiper et se préparer.'],['Attendre que ça passe',-2,'Le silence se paie plus tard.'],['Appeler seulement les avocats',0,'Utile, mais insuffisant pour l’image.']]},{t:'Phase aiguë : un journaliste appelle, la rumeur enfle. Premier geste ?',o:[['Déclaration publique dans l’heure, porte-parole calme',3,'Vous devenez la source principale.'],['« Pas de crise chez nous »',-3,'Le refus est risqué si les faits le contredisent.'],['Accuser le fournisseur d’emblée',-1,'Transférer sans reconnaître paraît esquiver.']]},{t:'Les salariés découvrent l’affaire par la presse. Et maintenant ?',o:[['Informer en priorité équipes et clients concernés',2,'Chaque cible a son message.'],['Ne rien dire en interne',-2,'Vos équipes deviennent des sources de fuites.'],['Laisser faire les réseaux sociaux',-1,'Sans cadre, l’information vous échappe.']]},{t:'Phase chronique : la presse se calme. Que faites-vous ?',o:[['Annoncer les mesures et conclure publiquement',3,'Conclure : une crise ne disparaît jamais vraiment, laissez une trace positive.'],['Se faire oublier',-1,'Une crise mal refermée revient.'],['Relancer une polémique',-2,'Vous rouvrez le dossier.']]}];
+let si=0,sr=50;
+function sim(){const el=$('#sim');if(si>=SIM.length){if(sr>=70)confetti();el.innerHTML=`<h2>${sr>=70?'Réputation sauvée 🎉':sr>=45?'Dégâts maîtrisés.':'Réputation abîmée.'}</h2><p class="lead">Réputation finale : <mark>${sr} %</mark></p><div><button class="btn r" id="rs">Rejouer</button></div>`;$('#rs').onclick=()=>{si=0;sr=50;sim()};return}
+const s=SIM[si];el.innerHTML=`<div style="display:flex;align-items:center;gap:20px;font-family:var(--mono);font-size:20px">Étape ${si+1}/${SIM.length}<div class="jauge" style="flex:1"><i style="width:${sr}%"></i></div><b style="color:var(--sous)">${sr} %</b></div><div class="question" style="font-size:40px">${s.t}</div><div class="opts compact">${s.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABC'[i]}</b><span>${o[0]}</span></button>`).join('')}</div><div class="fb" id="sf2"></div>`}
+$('#sim').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled||!SIM[si])return;const o=SIM[si].o[b.dataset.i];sr=Math.max(0,Math.min(100,sr+o[1]*5));document.querySelectorAll('#sim .opt').forEach(x=>x.disabled=true);b.classList.add(o[1]>0?'bon':'mauvais');$('#sf2').innerHTML=o[2]+' <button class="btn" id="sn2">Suite →</button>';$('#sn2').onclick=()=>{si++;sim()}};sim();
+</script>
+</body>
+</html>
