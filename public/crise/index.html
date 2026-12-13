@@ -147,7 +147,7 @@ function S(p,t,body,o={}){add({p,t,c:o.c===undefined?col():o.c,cls:o.cls||'',htm
 function CH(p,n,t,l){add({p,t:t,c:'',cls:'chap',html:`<div class="gros">${n}</div><div class="in"><p class="kick">Partie ${n}</p><h2>${t}</h2><p class="lead">${l}</p></div>`})}
 
 
-const CL={'01':'Communication de crise (Europe 1)','02':'La communication de crise d’Air France','03':'Une communication de crise','04':'Clinton : le témoignage','05':'Costa Concordia : y a-t-il un pilote dans le bateau ?','06':'Vache folle : non-lieu pour Buffalo Grill','07':'Cahuzac : « depuis le début, c’est moi qui dis la vérité »','08':'Des souris dans une gigoteuse chez Carrefour','09':'Dimanche en politique : l’analyse de la gestuelle','10':'Expliquez-nous : la maladie de la vache folle','12':'Le crash du Concorde','13':'Les fails de La Redoute','14':'Macron-Trump : la politique par les gestes','15':'Valls : « Cahuzac nous a demandé pardon par texto »','16':'Le nuage de cendres de l’Eyjafjöll','17':'Sarkozy et Hollande : leurs gestes parlent','18':'Le scandale Clinton-Lewinsky','19':'TV5 Monde : « j’ai commis une faute morale »','20':'Twitter : l’outil devenu indispensable aux politiques'};
+const CL={'01':'Communication de crise (Europe 1)','02':'La communication de crise d’Air France','03':'Une communication de crise','04':'Clinton : le témoignage','05':'Costa Concordia : y a-t-il un pilote dans le bateau ?','06':'Vache folle : non-lieu pour Buffalo Grill','07':'Cahuzac : « depuis le début, c’est moi qui dis la vérité »','08':'Des souris dans une gigoteuse chez Carrefour','09':'Dimanche en politique : l’analyse de la gestuelle','10':'Expliquez-nous : la maladie de la vache folle','12':'Le crash du Concorde','13':'Les fails de La Redoute','14':'Macron-Trump : la politique par les gestes','15':'Valls : « Cahuzac nous a demandé pardon par texto »','16':'Le nuage de cendres de l’Eyjafjöll','17':'Sarkozy et Hollande : leurs gestes parlent','18':'Le scandale Clinton-Lewinsky','19':'TV5 Monde : « j’ai commis une faute morale »','20':'Twitter : l’outil devenu indispensable aux politiques','11':'Jeu d’influences : les stratèges de la communication (film complet)'};
 function VID(p,page,cap,clips){const img=clips===1;
 if(img){add({p,t:'🖼 '+cap,c:'',cls:'vid img',html:`<img src="img/p${page}.jpg" alt="${cap}"><div class="cap"><b>IMAGE</b>${cap}</div>`});return}
 add({p,t:'▶ '+cap,c:'',cls:'vid'+(clips.length>1?' mc':''),html:`<img src="img/p${page}.jpg" alt="${cap}"><video controls preload="metadata" playsinline poster="img/p${page}.jpg" src="videos/v${clips[0]}.mp4"></video><div class="cap"><b>VIDÉO</b><span class="ct">${CL[clips[0]]}</span></div>${clips.length>1?`<div class="clips">${clips.map((c,i)=>`<button class="btn${i?'':' on'}" data-v="${c}">${CL[c]}</button>`).join('')}</div>`:''}`})}
@@ -224,7 +224,7 @@ CH('9 · Au boulot','09','Au boulot','Une crise à gérer, à vous de jouer.');
 VID('9 · Au boulot',91,'Au boulot !',1);
 S('9 · Au boulot','Simulateur',`<p class="kick">Simulateur</p><div id="sim" style="display:flex;flex-direction:column;gap:20px"></div>`,{c:'rose'});
 S('Fin','À vous',`<p class="kick">À retenir</p><h2 style="font-size:84px">Anticiper. Se préparer. <mark>Réagir vite.</mark> Conclure.</h2><p class="lead">Dans l’heure, un porte-parole calme, un message par cible.</p>`,{c:'bleu'});
-VID('Fin',92,'The End',1);
+VID('Fin',92,'The End',1);VID('Fin',93,'Jeu d’influences',['11']);
 
 // ---------- build
 const deck=$('#deck');
