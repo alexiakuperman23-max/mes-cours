@@ -13,9 +13,13 @@ const server = http.createServer((req, res) => {
   let p = decodeURIComponent((req.url || '/').split('?')[0]);
   // /lundi -> /lundi/ (pour que deck.js et les musiques se chargent)
   if (/^\/[a-z]+$/.test(p) && fs.existsSync(path.join(PUB, p, 'index.html'))) { res.writeHead(301, { Location: p + '/' }); return res.end(); }
+  // /nonverbal : cours stocke dans le dossier « nonverbal » a la racine du depot
+  let BASE = PUB;
+  if (p === '/nonverbal') { res.writeHead(301, { Location: '/nonverbal/' }); return res.end(); }
+  if (p.startsWith('/nonverbal/')) { BASE = path.join(__dirname, 'nonverbal'); p = p.slice('/nonverbal'.length); }
   if (p.endsWith('/')) p += 'index.html';
-  const file = path.normalize(path.join(PUB, p));
-  if (!file.startsWith(PUB)) { res.writeHead(403); return res.end(); }
+  const file = path.normalize(path.join(BASE, p));
+  if (!file.startsWith(BASE)) { res.writeHead(403); return res.end(); }
   const type = TYPES[path.extname(file)] || 'application/octet-stream';
   // Videos : lecture par plages (necessaire a Safari et aux telephones)
   if (path.extname(file) === '.mp4') {
