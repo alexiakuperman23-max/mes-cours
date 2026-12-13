@@ -199,13 +199,9 @@ S('Ouverture','Citation',`<p class="kick">Pour ouvrir</p><div class="def" style=
 // ---------- 1 REGARDER
 CH('1 · Regarder','01','Regarder','Avant les mots, il y a des visages.');
 S('1 · Regarder','Que lisez-vous ?',`<p class="kick">Observation</p><div class="question">Que lisez-vous sur ces visages ?</div><p class="lead pas">Sans un mot, vous avez déjà une idée de ce qu’ils ressentent.</p><p class="note pas">Douze photos : touchez une vignette, regardez, puis dites ce que vous percevez.</p>`,{c:'rouge'});
+for(let i=1;i<=12;i++)IMG('1 · Regarder','f'+String(i).padStart(2,'0'),'Visage '+i+' sur 12');
 S('1 · Regarder','Galerie de visages',`<p class="kick">Galerie · 12 visages</p><div class="gal"><div class="big"><img id="gal-img" src="img/f01.jpg" alt=""></div><div class="th" id="gal-th"></div></div><div class="reponse" id="gal-cap" style="min-height:70px"><b>VISAGE</b><span></span></div>`,{c:'sarcelle'});
 if(LIVE)LQ('1 · Regarder','nuage2','cloud','Sondage','Un mot pour décrire ces visages ?',[],undefined,'rouge');
-IMG('1 · Regarder','f01','Le nez froncé : la grimace');
-IMG('1 · Regarder','f02','Un sourire, la main près de la bouche');
-IMG('1 · Regarder','f11','Le rire aux yeux fermés');
-IMG('1 · Regarder','f06','Seize expressions, un seul visage');
-IMG('1 · Regarder','f10','Cinq visages, cinq émotions');
 
 // ---------- 2 DÉFINIR
 CH('2 · Définir','02','Définition','Ce que l’on dit sans parler.');
