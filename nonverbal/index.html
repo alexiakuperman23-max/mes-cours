@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La communication non verbale – Module interactif</title>
+<meta name="claude:search" content="Diaporama interactif plein écran sur la communication non verbale, en français : chapitres jaunes, diapos en aplats de couleurs vives, éléments qui apparaissent à chaque clic, photos, vidéos, frise, distances, quiz. Navigation aux flèches du clavier.">
+<style>
+:root{--ink:#0A0A0E;--ink2:#121219;--ink3:#1B1B25;--blanc:#fff;--sous:#FFD84D;--rouge:#FF5A4F;--vert:#3BD98A;--bleu:#5AA9FF;--display:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif;--texte:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif;--mono:Menlo,'SF Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--blanc);font-family:var(--texte)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../crise/lib/qrcode.js"></script>
+</head>
+<body>
+<div id="haut"><span><span class="pt"></span><b>COMMUNICATION NON VERBALE</b> · <i id="partie"></i></span><span id="pos"></span></div>
+<div id="stage"><div id="deck"></div></div>
+<div id="bas"><button id="som-b">Sommaire</button><span class="piste" id="piste"><i></i></span><span id="pos2"></span><button id="pv">←</button><button id="nx">→</button><button id="adm">↺ Remise à zéro</button><button class="j" id="fs">Plein écran</button></div>
+<div id="som"><h2>Sommaire</h2><ol id="som-l"></ol></div>
+<canvas id="cf"></canvas>
+
+<style>
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;background:var(--ink)}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;--bg:#2830E6;--card:rgba(0,0,0,.2);--rouge:#FF4F8B;background:var(--bg)}
+.slide[data-c="rouge"]{--bg:#F2452F;--rouge:#1B1FA8}
+.slide[data-c="sarcelle"]{--bg:#0A8A8F;--rouge:#1B1FA8}
+.slide[data-c="rose"]{--bg:#E3206F;--rouge:#1B1FA8}
+.slide[data-c="orange"]{--bg:#E85D04;--rouge:#1B1FA8}
+.slide[data-c="violet"]{--bg:#6A2BD9;--rouge:#FF4F8B}
+.slide[data-c="vert"]{--bg:#2F8F5B;--rouge:#FF4F8B}
+.slide.chap{--bg:#FFD93B;--rouge:#F2452F}
+.chap .in,.chap .kick{color:#14121c}
+.slide.on{display:block;animation:entre .5s ease both}
+@keyframes entre{from{opacity:0}to{opacity:1}}
+.slide::before{content:"";position:absolute;inset:-20%;background:radial-gradient(38% 34% at 16% 20%,rgba(255,216,77,.10),transparent 70%),radial-gradient(34% 30% at 88% 82%,rgba(255,90,79,.13),transparent 70%),radial-gradient(50% 40% at 60% 0%,rgba(255,255,255,.05),transparent 70%);animation:lueur 24s ease-in-out infinite alternate;pointer-events:none}
+@keyframes lueur{to{transform:translate3d(4%,-3%,0) rotate(3deg) scale(1.08)}}
+.in{position:absolute;inset:92px 110px 100px;display:flex;flex-direction:column;justify-content:center;gap:24px;z-index:2}
+h1,h2,h3,h4,p{margin:0}
+.kick{font-family:var(--mono);font-size:22px;letter-spacing:.03em;font-weight:700;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kick::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--rouge);animation:rec 1.6s infinite;flex:none}
+@keyframes rec{0%{box-shadow:0 0 0 0 rgba(255,90,79,.55)}100%{box-shadow:0 0 0 16px rgba(255,90,79,0)}}
+.tag{font-family:var(--mono);font-size:17px;background:rgba(0,0,0,.28);color:#fff;border-radius:99px;padding:3px 14px}
+.tag.j{color:var(--sous)}
+h2{font-family:var(--display);font-weight:800;font-size:64px;line-height:1.03;letter-spacing:-.025em;max-width:1340px}
+h2.moyen{font-size:52px}h2.petit{font-size:44px}
+h3{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1}
+.lead{font-size:32px;line-height:1.3;max-width:1240px;font-weight:600}
+mark{background:none;color:var(--sous)}
+.question{font-family:var(--display);font-weight:800;font-size:60px;line-height:1.1;display:flex;gap:24px;align-items:flex-start;max-width:1380px}
+.question::before{content:"?";flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--rouge);font-size:58px}
+.reponse{display:flex;gap:22px;align-items:baseline;border:3px solid #fff;border-radius:18px;padding:14px 26px;font-size:29px;line-height:1.28;font-weight:700;background:rgba(0,0,0,.22);max-width:1380px}
+.reponse>b{flex:none;font-family:var(--mono);font-size:20px;color:var(--sous)}
+.def{border-left:8px solid var(--rouge);padding:4px 0 4px 26px;font-size:34px;line-height:1.3;max-width:1340px;font-weight:600}
+.note{font-family:var(--mono);font-size:18px;line-height:1.4;border-left:4px solid rgba(255,255,255,.8);padding-left:14px;color:#fff;max-width:1380px}
+.pas{opacity:0;transform:translateY(30px);filter:blur(6px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
+.pas.vu{opacity:1;transform:none;filter:none}
+.grille{display:grid;gap:20px;grid-template-columns:repeat(var(--c,3),minmax(0,1fr))}
+.carte{background:var(--card);border:2px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.carte .n{font-family:var(--mono);color:var(--sous);font-size:20px;font-weight:700}
+.carte .e{font-size:54px;line-height:1}
+.carte h3{font-size:30px}.carte p{font-size:24px;line-height:1.35;color:#fff}
+.carte.j{border-color:var(--sous)}
+.chap .gros{position:absolute;right:80px;bottom:-90px;font-family:var(--display);font-weight:900;font-size:620px;line-height:1;color:transparent;-webkit-text-stroke:4px rgba(20,18,28,.22);z-index:1}
+.chap h2{font-size:110px}.chap .lead{max-width:900px}
+.cover h1{font-family:var(--display);font-weight:900;font-size:104px;line-height:.95;letter-spacing:-.035em;max-width:760px}.cover .lead,.cover .note{max-width:700px}
+.cover .ecrans{position:absolute;right:40px;top:120px;width:720px;height:620px;z-index:1;opacity:.95}
+#haut,#bas{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;padding:0 18px;font-family:var(--mono);font-size:13px;pointer-events:none}
+#haut{top:0;height:44px;justify-content:space-between}
+#haut b{color:var(--blanc)}#haut i{color:var(--sous);font-style:normal}
+#haut .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF5A4F;margin-right:8px}
+#bas{bottom:0;height:52px}
+#bas button{pointer-events:auto;background:var(--ink3);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:13px}
+#bas button.j{border-color:var(--sous);color:var(--sous)}
+#bas .piste{flex:1;height:8px;background:#222230;border-radius:9px;overflow:hidden;pointer-events:auto;cursor:pointer}
+#bas .piste i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF5A4F,var(--sous));transition:width .4s}
+#bas>.piste{padding:0!important;background:#222230!important}#haut>span,#bas>span:not(.piste){background:rgba(0,0,0,.45);padding:5px 10px;border-radius:8px}
+#som{position:fixed;inset:0;z-index:40;background:rgba(5,5,8,.95);display:none;padding:60px 8vw;overflow:auto}
+#som.on{display:block}#som h2{font-size:40px;margin-bottom:20px}
+#som ol{columns:3;gap:40px;font-size:17px;line-height:1.7;padding-left:28px}
+#som li{cursor:pointer;break-inside:avoid}#som li:hover{color:var(--sous)}#som li.ch{color:var(--sous);font-weight:700}
+.btn{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--sous)}.btn.r{background:var(--rouge);border-color:var(--rouge)}.btn.v{border-color:var(--sous);color:var(--sous)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips .btn.on{background:var(--sous);border-color:var(--sous);color:#14121c}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{position:relative;display:flex;gap:18px;align-items:center;text-align:left;background:var(--card);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 20px;font-size:26px;font-weight:600;color:#fff}
+.opt b{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--rouge);font-size:24px}
+.opt span{flex:1;line-height:1.25}
+.opt.bon{border-color:var(--sous);border-width:3px}.opt.bon b{background:var(--sous);color:#14121c}
+.opt.mauvais{border-color:#FF5A4F;opacity:.7}
+.opt.ck{cursor:pointer;font-size:21px;padding:9px 16px}
+.opt.ck b{width:34px;height:34px;font-size:20px;background:transparent;border:2px solid #fff}
+.opt.ck.on b{background:var(--sous);border-color:var(--sous);color:#14121c}
+.opts.compact{gap:8px}.opts.compact .opt{padding:8px 16px;font-size:22px}
+.nuage{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;min-height:260px}
+.nuage button{font-family:var(--display);font-weight:800;font-size:44px;background:none;border:0;opacity:.35;transition:all .3s}
+.nuage button.on{opacity:1;color:var(--sous);transform:scale(1.15) rotate(-3deg)}
+.jauge{height:14px;border-radius:9px;background:rgba(0,0,0,.3);overflow:hidden}.jauge i{display:block;height:100%;width:0;background:var(--sous);transition:width .5s}
+.fb{font-size:26px;font-weight:600;min-height:40px}
+.mbar{display:flex;align-items:center;gap:18px;font-size:28px;font-weight:700;background:none;border:0;text-align:left;width:100%}
+.mbar .t{flex:1;height:44px;background:rgba(0,0,0,.28);border-radius:12px;overflow:hidden}.mbar .t i{display:block;height:100%;background:var(--sous);border-radius:12px;transition:width .6s}
+.mbar .l{width:300px}.mbar .p{width:110px;font-family:var(--mono);color:var(--sous)}
+
+/* photos & vidéos */
+.vid{background:#000}.vid::before{display:none}
+.vid>img,.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vid .cap{position:absolute;left:32px;top:64px;z-index:5;font-family:var(--mono);font-size:22px;font-weight:700;background:rgba(0,0,0,.65);padding:8px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:1300px}
+.vid .cap b{color:#000;background:var(--sous);border-radius:6px;padding:0 10px;flex:none}
+.vid video{z-index:3;bottom:0;height:calc(100% - 56px)}
+.vid>img{height:calc(100% - 56px)}
+.tc{background:#3d3d3d!important}.tc h2{font-size:150px;color:var(--sous);text-transform:uppercase;font-weight:900}.tc .lead{color:#fff}
+.split{display:flex;gap:56px;align-items:center}
+.split>.txt{flex:1;display:flex;flex-direction:column;gap:22px}
+.split>img,.split>.imgs{flex:none;border-radius:22px;border:4px solid #fff;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.split>img{max-height:560px;max-width:620px;object-fit:contain}
+.split>.imgs{display:flex;flex-direction:column;gap:14px;border:0;background:none;box-shadow:none}
+.split>.imgs img{width:520px;border-radius:16px;border:4px solid #fff;background:#000;display:block}
+.gal{display:flex;gap:30px;align-items:stretch}
+.gal .big{flex:none;width:760px;height:600px;border-radius:22px;background:#000;border:4px solid #fff;display:grid;place-items:center;overflow:hidden}
+.gal .big img{max-width:100%;max-height:100%;object-fit:contain}
+.gal .th{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start}
+.gal .th button{padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;background:#000;height:140px}
+.gal .th button img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .th button.on{border-color:var(--sous)}
+.lien{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.lien .url{font-family:var(--mono);font-size:18px;color:var(--sous);word-break:break-all;max-width:1100px}
+.dist{display:flex;gap:50px;align-items:center}
+.dist svg{flex:none;width:560px;height:560px}
+.dist .txt{flex:1;display:flex;flex-direction:column;gap:20px}
+.dist .ring{cursor:pointer;transition:all .3s}
+.frise{display:flex;gap:0;align-items:flex-start;position:relative;padding-top:34px}
+.frise::before{content:"";position:absolute;left:0;right:0;top:50px;height:6px;background:rgba(255,255,255,.35);border-radius:4px}
+.frise button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
+.frise button i{width:34px;height:34px;border-radius:50%;background:var(--ink);border:5px solid #fff;display:block;transition:all .3s}
+.frise button b{font-family:var(--mono);font-size:26px}
+.frise button.on i{background:var(--sous);border-color:var(--sous);transform:scale(1.35)}
+.frise button.on b{color:var(--sous)}
+
+.lv .lvbody{display:flex;flex-direction:column;gap:12px;width:calc(100% - 360px)}
+.lvqr{position:absolute;right:110px;top:150px;width:290px;z-index:3;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-weight:700;font-size:20px}
+.lvqr .qrbox{background:#fff;border-radius:18px;padding:12px;width:290px;height:290px}.lvqr .qrbox svg{width:100%;height:100%;display:block}
+.lvqr .lvurl{font-family:var(--mono);font-size:15px;color:var(--sous);word-break:break-all}
+.lvr{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;background:var(--card);border:2px solid rgba(255,255,255,.16);border-radius:14px;position:relative;overflow:hidden;padding:10px 16px}
+.lvr b{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--rouge);font-size:22px;z-index:1}
+.lvr span{flex:1;z-index:1;line-height:1.2}.lvr em{font-style:normal;font-family:var(--mono);color:var(--sous);z-index:1}
+.lvr i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,216,77,.28);transition:width .5s}
+.lvr.bon{border-color:var(--sous);border-width:3px}.lvr.bon b{background:var(--sous);color:#14121c}
+.lvr.off{opacity:.45}
+.lvfoot{display:flex;gap:16px;align-items:center;font-family:var(--mono);font-size:18px}
+.lvfoot .btn{font-size:17px;padding:8px 14px}
+.lvcloud{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:center;min-height:300px;align-content:center}
+.lvcloud span{font-family:var(--display);font-weight:800;line-height:1;transition:font-size .4s}
+.lvlb{display:flex;flex-direction:column;gap:10px}
+.lvlb .lvr{font-size:28px}.lvlb .lvr b{font-family:var(--mono)}
+.joinbig{display:flex;gap:70px;align-items:center}
+.joinbig .qrbox{background:#fff;border-radius:22px;padding:16px;width:400px;height:400px;flex:none}.joinbig .qrbox svg{width:100%;height:100%;display:block}
+#adm.on{border-color:var(--sous);color:var(--sous)}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+
+<script>
+const $=s=>document.querySelector(s);
+const C=['','rouge','violet','sarcelle','orange','rose','vert'];
+let ci=0;const col=()=>{ci=(ci+1)%C.length;return C[ci]};
+const slides=[];let Q_LIVE=0;
+const QA=[['Que désigne la communication non verbale ?',['L’ensemble des informations non transmises par la voix','Uniquement les gestes des mains','Les messages écrits'],0],['Chez les gladiateurs, le pouce levé ou baissé indiquait…',['Le début du combat','Si le gladiateur aurait la vie sauve ou non','Le score du combat'],1],['Qui publie en 1872 L’Expression des émotions chez l’homme et les animaux ?',['Birdwhistell','Mehrabian','Darwin'],2],['Qui invente la kinésique, l’étude du comportement du corps ?',['Ray Birdwhistell','Gregory Bateson','Paul Ekman'],0],['Dans le ratio de Mehrabian, le sens des mots pèse…',['7 %','38 %','55 %'],0],['La distance personnelle se situe…',['À moins de 45 cm','Entre 46 cm et 1,25 m','Entre 1,26 et 3,65 m'],1],['Le geste qui donne un tempo à la parole est…',['Autocentré','Rythmique','Déictique'],1],['Quelle est la posture idéale ?',['En extension','Contractée','Dans sa verticalité, buste ouvert'],2],['Les six émotions fondamentales selon Darwin sont…',['Joie, surprise, peur, dégoût, colère, tristesse','Joie, amour, jalousie, honte, colère, peur','Joie, ennui, fierté, peur, colère, dégoût'],0],['En synergologie, l’index levé signifie…',['Le « Je », l’affirmation et l’autorité','L’ennui','La peur'],0]];
+const QB=[['Vous parlez à un collègue à 2 mètres : quelle distance est-ce ?',['Intime','Personnelle','Sociale'],2],['Un candidat reste debout face à un interlocuteur assis. Cela signifie…',['« Je vous domine »','« Je suis timide »','« Je m’ennuie »'],0],['Mains dans les poches, chez un homme politique…',['Il rallie le public','Il se cache, exprime de la nonchalance','Il porte le message d’un groupe'],1],['Paumes tournées vers le haut : l’homme politique…',['Tente de rallier le public à son idée','Montre sa colère','Cache son jeu'],0],['Le pouce dressé ou le bras d’honneur sont des gestes…',['Autocentrés','Emblèmes','Rythmiques'],1],['Un index qui pointe pour donner la parole est un geste…',['Déictique','Autocentré','Emblème'],0],['Le contact visuel est déterminant pour…',['91,5 % des DRH','50 % des DRH','7 % des DRH'],0],['La « double contrainte » de Bateson consiste à…',['Répéter deux fois le même message','Envoyer deux messages contradictoires en même temps','Ne répondre à aucun message'],1],['Chez Mehrabian, le ton et la voix comptent pour…',['7 %','38 %','55 %'],1],['Main sous le menton, sourcils froncés : c’est plutôt…',['De la joie','De la domination','Une réflexion, une préoccupation'],2]];
+const Q=QA.concat(QB);
+
+function add(o){slides.push(o)}
+function S(p,t,body,o={}){add({p,t,c:o.c===undefined?col():o.c,cls:o.cls||'',html:`<div class="in">${body}</div>`})}
+function CH(p,n,t,l){add({p,t:t,c:'',cls:'chap',html:`<div class="gros">${n}</div><div class="in"><p class="kick">Partie ${n}</p><h2>${t}</h2><p class="lead">${l}</p></div>`})}
+function TC(p,word,sub){add({p,t:word,c:'',cls:'tc',html:`<div class="in"><h2>${word}</h2>${sub?`<p class="lead">${sub}</p>`:''}</div>`})}
+/* photo plein écran */
+function IMG(p,file,cap){add({p,t:'🖼 '+cap,c:'',cls:'vid img',html:`<img src="img/${file}.jpg" alt="${cap}"><div class="cap"><b>PHOTO</b>${cap}</div>`})}
+/* vidéo */
+const CL={'01':'Décrypter les gestes des politiques avec Jacques Séguéla (archive INA)','02':'Ce que tu vois en premier révèle une vérité sur toi','03':'La vie privée des animaux (Patrick Bouchitey), épisode 4','04':'The Interviewer (le recruteur), version française sous-titrée','05':'Job interview advice (Robert Half)'};
+function VIDEO(p,id){add({p,t:'▶ '+CL[id],c:'',cls:'vid',html:`<video controls preload="metadata" playsinline poster="img/v${id}.jpg" src="videos/v${id}.mp4"></video><div class="cap"><b>VIDÉO</b><span>${CL[id]}</span></div>`})}
+
+const LIVE=location.protocol==='https:'||location.protocol==='http:';
+const LV={};
+const PHONE_URL=new URL('tel.html',location.href.split('#')[0].split('?')[0]).href;
+function qrSVG(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:8,margin:0,scalable:true})}catch(e){return ''}}
+function LQ(part,id,kind,title,text,opts,correct,c){LV[id]={kind,opts,correct:(correct===undefined?null:correct)};
+add({p:part,t:title,c:c||col(),cls:'lv',attrs:{lv:id},html:`<div class="in"><p class="kick">${title} <span class="tag j lvst">en attente</span></p><div class="question" style="font-size:42px;max-width:1000px">${text}</div><div class="lvbody"></div><div class="lvfoot"><span class="lvn"></span><span class="lvctl"></span></div></div><div class="lvqr"><div class="qrbox"></div><span>Scannez pour répondre</span><span class="lvurl"></span></div>`})}
+function LB(part,title,c){add({p:part,t:title,c:c||col(),cls:'lv',attrs:{lb:'1'},html:`<div class="in"><p class="kick">Classement</p><h2>${title}</h2><div class="lvlb" id="lbbox"></div><p class="note"><span class="lbn"></span></p></div>`})}
+function JOIN(){add({p:'Ouverture',t:'Rejoignez le live',c:'violet',cls:'lv',attrs:{lj:'1'},html:`<div class="in"><p class="kick">Interactif</p><div class="joinbig"><div class="qrbox"></div><div style="display:flex;flex-direction:column;gap:18px"><h2>Scannez pour participer</h2><p class="lead">Ouvrez l’appareil photo de votre téléphone, puis choisissez un pseudo.</p><p class="lvurl" style="font-family:var(--mono);font-size:20px;color:var(--sous);word-break:break-all"></p><div class="reponse"><b>CONNECTÉS</b><span class="lbn">0</span></div></div></div></div>`})}
+
+// ---------- COVER
+add({p:'Ouverture',t:'Couverture',c:'',cls:'cover',html:`<svg class="ecrans" viewBox="0 0 720 620" aria-hidden="true"><rect x="60" y="40" width="600" height="300" rx="22" fill="#121219" stroke="#FFD84D" stroke-opacity=".5" stroke-width="3"/><rect x="90" y="70" width="540" height="56" rx="12" fill="#FF5A4F"/><text x="115" y="108" font-family="Menlo,monospace" font-size="26" font-weight="700" fill="#fff">● SIGNAL · AUCUN MOT</text><circle cx="210" cy="230" r="62" fill="none" stroke="#fff" stroke-width="5"/><circle cx="188" cy="214" r="8" fill="#fff"/><circle cx="232" cy="214" r="8" fill="#fff"/><path d="M178 252 Q210 276 242 252" fill="none" stroke="#FFD84D" stroke-width="6" stroke-linecap="round"/><g fill="#fff" fill-opacity=".8"><rect x="320" y="190" width="290" height="12" rx="6"/><rect x="320" y="220" width="220" height="12" rx="6"/><rect x="320" y="250" width="250" height="12" rx="6"/></g><circle cx="520" cy="470" r="48" fill="#FFD84D"/><circle cx="590" cy="500" r="40" fill="#3BD98A"/><circle cx="650" cy="460" r="42" fill="#5AA9FF"/><circle cx="560" cy="550" r="36" fill="#FF5A4F"/><rect x="60" y="400" width="260" height="130" rx="22" fill="#121219" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><text x="190" y="478" text-anchor="middle" font-size="58" font-family="Menlo,monospace" fill="#FFD84D">55·38·7</text></svg><div class="in"><p class="kick">Module 2026 <span class="tag j">le corps parle</span></p><h1>Non verbal&nbsp;: décoder</h1><p class="lead"><mark>Regards, gestes, postures, silences.</mark> Un cours à explorer clic après clic, avec photos et vidéos.</p><p class="note">Flèches ← → ou espace pour avancer. Touchez les éléments interactifs.</p></div>`});
+if(LIVE)JOIN();
+S('Ouverture','Si je dis non verbal ?',`<p class="kick">Pour commencer</p><div class="question">Si je dis NON VERBAL… vous pensez à quoi ?</div><div class="nuage" id="nuage"></div><p class="note">Touchez les mots qui vous parlent.</p>`,{c:'bleu'});
+if(LIVE)LQ('Ouverture','nuage1','cloud','Sondage','Si je dis NON VERBAL… un mot ?',[],undefined,'bleu');
+S('Ouverture','Citation',`<p class="kick">Pour ouvrir</p><div class="def" style="font-size:44px;line-height:1.3">« Tous les moyens de l’esprit sont enfermés dans le langage, et qui n’a point réfléchi sur le langage n’a point réfléchi du tout. »</div><p class="lead pas"><mark>Émile-Auguste Chartier, dit Alain</mark></p>`,{c:'violet'});
+
+// ---------- 1 REGARDER
+CH('1 · Regarder','01','Regarder','Avant les mots, il y a des visages.');
+S('1 · Regarder','Que lisez-vous ?',`<p class="kick">Observation</p><div class="question">Que lisez-vous sur ces visages ?</div><p class="lead pas">Sans un mot, vous avez déjà une idée de ce qu’ils ressentent.</p><p class="note pas">Douze photos : touchez une vignette, regardez, puis dites ce que vous percevez.</p>`,{c:'rouge'});
+S('1 · Regarder','Galerie de visages',`<p class="kick">Galerie · 12 visages</p><div class="gal"><div class="big"><img id="gal-img" src="img/f01.jpg" alt=""></div><div class="th" id="gal-th"></div></div><div class="reponse" id="gal-cap" style="min-height:70px"><b>VISAGE</b><span></span></div>`,{c:'sarcelle'});
+if(LIVE)LQ('1 · Regarder','nuage2','cloud','Sondage','Un mot pour décrire ces visages ?',[],undefined,'rouge');
+IMG('1 · Regarder','f01','Le nez froncé : la grimace');
+IMG('1 · Regarder','f02','Un sourire, la main près de la bouche');
+IMG('1 · Regarder','f11','Le rire aux yeux fermés');
+IMG('1 · Regarder','f06','Seize expressions, un seul visage');
+IMG('1 · Regarder','f10','Cinq visages, cinq émotions');
+
+// ---------- 2 DÉFINIR
+CH('2 · Définir','02','Définition','Ce que l’on dit sans parler.');
+S('2 · Définir','Définition (n.f.)',`<p class="kick">Définition <span class="tag j">n.f.</span></p><h2 class="petit">Communication non verbale : touchez un mot</h2><div class="chips" id="mots-chips"></div><div class="reponse" id="mots-box" style="min-height:130px"></div>`,{c:'bleu'});
+S('2 · Définir','La communication non verbale',`<p class="kick">Définition</p><h2>La communication non verbale</h2><div class="def pas">L’ensemble des éléments d’information <mark>non transmis par la voix</mark> lors d’une situation de communication.</div><div class="reponse pas"><b>EN FACE À FACE</b>Le non verbal représente au moins la moitié des éléments transmis.</div>`);
+S('2 · Définir','Un carrefour de disciplines',`<p class="kick">Et cela implique aussi…</p><h2>Un carrefour de disciplines</h2><div class="grille" style="--c:5"><div class="carte pas"><span class="e">🐒</span><h3>Éthologie</h3></div><div class="carte pas"><span class="e">🧠</span><h3>Psychologie</h3></div><div class="carte pas"><span class="e">🗿</span><h3>Anthropologie</h3></div><div class="carte pas"><span class="e">👥</span><h3>Sociologie</h3></div><div class="carte pas"><span class="e">🤲</span><h3>Synergologie</h3></div></div>`,{c:'violet'});
+
+// ---------- 3 HISTOIRE
+CH('3 · Un peu d’histoire','03','Un peu d’histoire','De l’orateur grec à Darwin.');
+S('3 · Un peu d’histoire','Depuis l’antiquité',`<p class="kick">Depuis l’antiquité</p><h2 class="moyen">L’art de communiquer par l’image de soi</h2><div class="def pas">Dans la tradition gréco-romaine, la rhétorique est l’art de <mark>convaincre une assemblée</mark>.</div><div class="def pas">L’orateur apprend à se présenter sous son meilleur jour pour persuader l’auditoire. Cette partie de l’art oratoire s’appelle l’<mark>action</mark> : en latin, « transmission ».</div>`,{c:'rouge'});
+S('3 · Un peu d’histoire','Les gladiateurs',`<p class="kick">Depuis l’antiquité</p><div class="split"><div class="txt"><h2 class="moyen">Les combats de gladiateurs</h2><div class="def pas">Les gladiateurs utilisaient déjà la communication non verbale.</div><div class="reponse pas"><b>LE POUCE</b>Levé ou baissé : le gladiateur aura-t-il la vie sauve, oui ou non ?</div></div><div class="imgs"><img src="img/g1.jpg" alt="Pouce baissé"><img src="img/g2.jpg" alt="Pouce levé"></div></div>`,{c:'violet'});
+S('3 · Un peu d’histoire','Démosthène',`<p class="kick">Anecdote antique</p><h2 class="moyen">Démosthène : de la voix faible à l’orateur</h2><div class="grille" style="--c:3"><div class="carte pas"><span class="n">01</span><h3>Le handicap</h3><p>Une voix faible et une élocution difficile lui interdisent d’envisager une carrière politique.</p></div><div class="carte pas"><span class="n">02</span><h3>Le travail</h3><p>Il se contraint à apprendre l’art de communiquer par l’image de soi.</p></div><div class="carte pas"><span class="n">03</span><h3>Le résultat</h3><p>Grande carrière politique, très bon orateur : il accorde toujours beaucoup d’importance à la forme du discours.</p></div></div>`,{c:'sarcelle'});
+S('3 · Un peu d’histoire','Darwin 1872',`<p class="kick">L’époque moderne · 1872</p><h2 class="moyen">Darwin et l’expression des émotions</h2><div class="def pas">Première étude anthropologique sur le rôle des émotions dans la communication humaine : <mark>L’Expression des émotions chez l’homme et les animaux</mark>.</div><div class="reponse pas"><b>UN CONSTAT</b>Jeunes et vieux, chez de très nombreuses races, animaux comme humains, expriment le même état d’esprit avec les mêmes mouvements.</div>`,{c:'orange'});
+S('3 · Un peu d’histoire','Mots clés de Darwin',`<p class="kick">Théorie de Darwin</p><h2>Trois mots clés</h2><div class="grille"><div class="carte pas j"><span class="e">😮</span><h3>Expression</h3></div><div class="carte pas j"><span class="e">🤲</span><h3>Gestuelle</h3></div><div class="carte pas j"><span class="e">🧍</span><h3>Attitude</h3></div></div><p class="note pas">Darwin donne un élan à la communication non verbale.</p>`,{c:'rose'});
+
+// ---------- 4 EN THÉORIE
+CH('4 · En théorie','04','En théorie !','Chicago, Palo Alto, Mehrabian.');
+S('4 · En théorie','École de Chicago',`<p class="kick">1892 · L’école de Chicago</p><h2 class="moyen">L’interactionnisme symbolique, 3 principes</h2><div class="grille"><div class="carte pas"><span class="n">1</span><p>Les humains agissent à l’égard des choses en fonction du <b>sens qu’ils leur attribuent</b>.</p></div><div class="carte pas"><span class="n">2</span><p>Le sens du non verbal provient de <b>l’interaction sociale</b> que chacun a avec autrui.</p></div><div class="carte pas"><span class="n">3</span><p>Ce sens change via un <b>processus interprétatif</b> utilisé pour interagir avec les personnes rencontrées.</p></div></div><p class="note">Courant sociologique américain du XXe siècle : Ernest Burgess, Everett Hughes, Herbert Blumer.</p>`,{c:'bleu'});
+S('4 · En théorie','Birdwhistell',`<p class="kick">1952 · Ray Birdwhistell</p><h2>La kinésique</h2><div class="def pas">Anthropologue américain, il invente l’<mark>étude du comportement du corps</mark> : expression du visage, gestes, posture, démarche…</div><div class="reponse pas"><b>SA THÈSE</b>Moins de 30 à 35 % de la signification sociale d’une interaction sont portés par les mots.</div>`,{c:'violet'});
+S('4 · En théorie','Palo Alto',`<p class="kick">1955 · L’école de Palo Alto</p><h2 class="moyen">Deux principes de communication</h2><div class="grille" style="--c:2"><div class="carte pas"><span class="e">🔤</span><h3>Digitale</h3><p>Elle explique et interprète : elle utilise les codes verbaux.</p></div><div class="carte pas"><span class="e">💞</span><h3>Analogique</h3><p>Affective, plus floue : elle utilise des symboles.</p></div></div><div class="def pas" style="font-size:30px">Gregory Bateson : la « double contrainte », on peut envoyer <mark>deux messages contradictoires</mark> en même temps.</div><p class="note pas">Fondée par Bateson, Jackson, Weakland, Haley, Fisch, Fry et Watzlawick : les interlocuteurs réagissent les uns sur les autres.</p>`,{c:'sarcelle'});
+if(LIVE)LQ('4 · En théorie','meh1','poll','Pronostic','Dans l’interprétation d’un message, quelle part pour le sens des mots ?',['7 %','38 %','55 %'],0,'bleu');
+S('4 · En théorie','Mehrabian',`<p class="kick">Le ratio d’Albert Mehrabian</p><h2 class="moyen">7 % · 38 % · 55 %</h2><div id="meh" style="display:flex;flex-direction:column;gap:14px"></div><div class="reponse" id="meh-box">Touchez une barre.</div><p class="note">À nuancer : ce ratio concerne l’interprétation des émotions et des attitudes, pas tous les messages.</p>`,{c:'bleu'});
+S('4 · En théorie','Frise des théories',`<p class="kick">Récap</p><h2 class="petit">Touchez une étape de la frise</h2><div class="frise" id="fr-chips"></div><div class="reponse" id="fr-box" style="min-height:150px"></div>`,{c:'rouge'});
+
+// ---------- 5 LES FORMES
+CH('5 · Les formes','05','Quelles formes ?','Distances, postures, gestes, visages, silence.');
+S('5 · Les formes','Les distances',`<p class="kick">Les distances spatiales</p><div class="dist"><svg viewBox="0 0 560 560" id="dist-svg"></svg><div class="txt"><h2 class="petit">4 distances, 4 interprétations</h2><div class="chips" id="dist-chips"></div><div class="reponse" id="dist-box" style="min-height:230px"></div></div></div>`,{c:'violet'});
+S('5 · Les formes','La posture',`<p class="kick">La posture</p><h2 class="moyen">4 postures, 2 familles</h2><div class="grille" style="--c:2"><div class="carte pas"><span class="n">RAPPORT À LA VERTICALITÉ</span><p><b>Extension</b> : domination ou quant-à-soi.</p><p><b>Contraction</b> : soumission.</p></div><div class="carte pas"><span class="n">RAPPORT AU MOUVEMENT</span><p><b>Vers l’avant</b> : partage et ouverture aux autres.</p><p><b>Vers l’arrière</b> : fuite et crainte.</p></div></div><div class="reponse pas"><b>L’IDÉAL</b>Être dans sa verticalité, ni en extension ni contracté, tiré vers le haut, le buste en ouverture.</div>`,{c:'orange'});
+TC('5 · Les formes','« Les gestes »');
+S('5 · Les formes','4 familles de gestes',`<p class="kick">Les gestes</p><h2 class="moyen">Touchez une famille de gestes</h2><div class="chips" id="ges4-chips"></div><div class="reponse" id="ges4-box" style="min-height:230px"></div>`,{c:'rose'});
+S('5 · Les formes','Les expressions faciales',`<p class="kick">Les expressions faciales</p><h2 class="moyen">Six émotions fondamentales (Darwin)</h2><div class="chips" id="emo-chips"></div><div class="reponse" id="emo-box" style="min-height:150px"></div><p class="note">Retour à la galerie (partie 1) pour observer ces émotions sur de vrais visages.</p>`,{c:'vert'});
+S('5 · Les formes','Le silence',`<p class="kick">Le silence</p><div class="question">Que peut dire un silence ?</div><div class="nuage" id="sil"></div><p class="note">Le silence fait partie intégrante de la communication non verbale. Touchez les émotions qu’il peut exprimer.</p>`,{c:'sarcelle'});
+
+// ---------- 6 SOCIÉTÉ
+CH('6 · Dans la société','06','Dans la société','Politique, petit écran, entretien d’embauche.');
+S('6 · Dans la société','Les hommes politiques',`<p class="kick">Les hommes politiques</p><h2 style="font-size:96px">« Mes chers <mark>compatriotes</mark> »</h2><div class="def pas">Un outil utilisé de façon très subtile pour <mark>séduire</mark> et parfois manipuler le public. Un jeu auquel tous les personnages politiques sont sensibilisés.</div><p class="note pas">Souvent citée : « 93 % de ce que nous communiquons est non verbal » (à rapprocher du ratio de Mehrabian, qui se limite aux émotions).</p>`,{c:'violet'});
+S('6 · Dans la société','Voix, debout, sourire',`<p class="kick">Les hommes politiques</p><h2>Trois leviers</h2><div class="grille"><div class="carte pas"><span class="e">🎙</span><h3>La voix</h3><p>Ton, modulations, débit : la manière d’utiliser la voix a un réel impact sur la capacité à communiquer.</p></div><div class="carte pas"><span class="e">🧍</span><h3>Rester debout</h3><p>Face à un interlocuteur assis : « je vous domine ».</p></div><div class="carte pas"><span class="e">😊</span><h3>Le sourire</h3><p>Comme un regard franc, il exprime la compétence. Au moment des élections, l’expression du candidat compte dans le choix des électeurs.</p></div></div>`,{c:'rouge'});
+S('6 · Dans la société','Gestes des politiques',`<p class="kick">Décoder les gestes</p><h2 class="moyen">Que signifie ce geste ?</h2><div class="chips" id="pol-chips"></div><div class="reponse" id="pol-box" style="min-height:130px"></div>`,{c:'sarcelle'});
+IMG('6 · Dans la société','pol','Gestes de politiques : mains, objets, doigts');
+S('6 · Dans la société','L’index de Sarkozy',`<p class="kick">Synergologie</p><div class="split"><div class="txt"><h2 class="moyen">L’index de Nicolas Sarkozy</h2><div class="def pas" style="font-size:30px">L’index signifie le <mark>« Je »</mark>, le « Moi » : c’est le doigt de l’affirmation et de l’autorité, le geste du leader.</div><div class="reponse pas" style="font-size:25px"><b>À NUANCER</b>Associé à des paupières inégalement levées, il peut indiquer une émotion non positive, voire une situation d’adversité.</div></div><img src="img/sark.jpg" alt="Index levé"></div>`,{c:'orange'});
+VIDEO('6 · Dans la société','01');
+TC('6 · Dans la société','Sur le petit écran');
+S('6 · Dans la société','Lie to me',`<p class="kick">Sur le petit écran</p><div class="split"><div class="txt"><h2 class="moyen">Lie to me</h2><div class="def pas" style="font-size:30px">La série reprend clairement les principes de la communication non verbale : Cal Lightman enquête sur des crimes grâce à la <mark>détection de mensonges</mark>.</div><div class="reponse pas" style="font-size:25px"><b>MISE EN AVANT</b>Gestes, postures, expressions faciales.</div></div><img src="img/lie.jpg" alt="Lie to me"></div>`,{c:'violet'});
+S('6 · Dans la société','Lien BFM',`<p class="kick">À lire</p><h2 class="moyen">Ce que traduit la gestuelle d’Emmanuel Macron pendant son allocution</h2><div class="lien"><a class="btn r" href="https://www.bfmtv.com/politique/ce-que-traduit-la-gestuelle-d-emmanuel-macron-pendant-son-allocution-1585566.html" target="_blank" rel="noopener">Ouvrir l’article BFMTV ↗</a></div><p class="url note" style="color:var(--sous)">bfmtv.com/politique/ce-que-traduit-la-gestuelle-d-emmanuel-macron-pendant-son-allocution-1585566.html</p>`,{c:'rose'});
+VIDEO('6 · Dans la société','02');
+VIDEO('6 · Dans la société','03');
+VIDEO('6 · Dans la société','04');
+S('6 · Dans la société','Lien YouTube',`<p class="kick">À voir</p><h2 class="moyen">Une ressource vidéo en ligne</h2><div class="lien"><a class="btn r" href="https://www.youtube.com/watch?v=iOAbBdlWgz0" target="_blank" rel="noopener">Ouvrir sur YouTube ↗</a></div><p class="url note" style="color:var(--sous)">youtube.com/watch?v=iOAbBdlWgz0</p>`,{c:'bleu'});
+S('6 · Dans la société','Lie to me et Paul Ekman',`<p class="kick">Sur le petit écran</p><h2 class="moyen">Lie to me &amp; Paul Ekman</h2><div class="def pas" style="font-size:30px">Psychologue célèbre, Paul Ekman étudie les <mark>microexpressions</mark>. Il a travaillé sur les expressions des personnages Pixar avant d’être consultant pour la série.</div><div class="reponse pas" style="font-size:25px"><b>AUTRES RÉFÉRENCES</b>David J. Lieberman, Mark McClish : analyse de déclaration, ce qui donne à la série une vraie crédibilité.</div>`,{c:'vert'});
+TC('6 · Dans la société','Entretien d’embauche');
+S('6 · Dans la société','Les recruteurs',`<p class="kick">Entretien d’embauche</p><h2 class="moyen">Les recruteurs sont de plus en plus sensibles au non verbal</h2><div class="def pas">Il reflète beaucoup de la psychologie d’une personne et permet aux recruteurs de <mark>décrypter</mark> celle qu’ils ont en face.</div>`,{c:'orange'});
+S('6 · Dans la société','Ce que les recruteurs attendent',`<p class="kick">Qu’est-ce que les recruteurs attendent ?</p><h2 class="petit">Part des DRH sensibles à chaque point</h2><div id="drh" style="display:flex;flex-direction:column;gap:14px"></div><div class="reponse" id="drh-box" style="min-height:100px">Touchez une barre.</div>`,{c:'bleu'});
+VIDEO('6 · Dans la société','05');
+
+// ---------- 7 QUIZ
+CH('7 · Quiz','07','Quiz','20 questions : les bases, puis les situations.');
+if(LIVE){Q_LIVE=1}else{S('7 · Quiz','Quiz',`<p class="kick" id="qk">Question</p><div id="qz" style="display:flex;flex-direction:column;gap:20px"></div>`,{c:'violet'});}
+
+if(Q_LIVE){QA.forEach((q,i)=>LQ('7 · Quiz','q'+(i+1),'poll','Quiz 1 · '+(i+1)+'/'+QA.length,q[0],q[1],q[2],'violet'));LB('7 · Quiz','Classement du quiz 1','rose');
+ QB.forEach((q,i)=>LQ('7 · Quiz','r'+(i+1),'poll','Quiz 2 · '+(i+1)+'/'+QB.length,q[0],q[1],q[2],'sarcelle'));LB('7 · Quiz','Classement final','vert')}
+// ---------- 8 AU BOULOT
+CH('8 · Au boulot','08','Au boulot','À vous de jouer.');
+S('8 · Au boulot','Mon langage corporel',`<p class="kick">Auto-évaluation</p><h2 class="petit">Cochez ce que vous maîtrisez</h2><div class="opts compact" id="ck-nv" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px"></div><div style="display:flex;align-items:center;gap:20px"><b style="font-size:48px;color:var(--sous)" id="ck-score">0/10</b><div class="jauge" style="flex:1"><i id="ck-bar"></i></div><span id="ck-txt" style="font-size:20px;font-weight:600;width:520px"></span></div>`,{c:'vert'});
+
+// ---------- CONCLUSION
+add({p:'Conclusion',t:'Conclusion',c:'',cls:'chap',html:`<div class="gros">✓</div><div class="in"><p class="kick">Conclusion</p><h2>Se taire, c’est encore dire.</h2><p class="lead">Le non verbal ne remplace pas les mots : il les confirme, les contredit ou les précède.</p></div>`});
+add({p:'Conclusion',t:'Frédéric Dard',c:'',cls:'vid img',html:`<img src="img/chut.jpg" alt="Silence"><div class="cap" style="max-width:1100px;font-size:30px;line-height:1.3;flex-direction:column;align-items:flex-start"><span>« Parler est le plus moche moyen de communication. L’homme ne s’exprime pleinement que par ses silences. »</span><span style="color:var(--sous);font-size:22px">Frédéric Dard</span></div>`});
+
+// ---------- build
+const deck=$('#deck');
+slides.forEach((s,i)=>{const e=document.createElement('section');e.className='slide '+s.cls;if(s.c)e.dataset.c=s.c;e.dataset.p=s.p;e.dataset.t=s.t;if(s.attrs)Object.assign(e.dataset,s.attrs);e.innerHTML=s.html;deck.appendChild(e)});
+const SL=[...document.querySelectorAll('.slide')];
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+let cur=0;
+function show(i,back){document.querySelectorAll('video').forEach(v=>v.pause());cur=Math.max(0,Math.min(SL.length-1,i));SL.forEach((e,j)=>e.classList.toggle('on',j===cur));
+$('#partie').textContent=SL[cur].dataset.p;$('#pos').textContent=(cur+1)+' / '+SL.length;$('#pos2').textContent=(cur+1)+' / '+SL.length;
+$('#piste i').style.width=((cur+1)/SL.length*100)+'%';
+if(back)SL[cur].querySelectorAll('.pas').forEach(p=>p.classList.add('vu'));
+try{history.replaceState(null,'','#'+cur)}catch(e){}if(typeof liveEnter==='function'){liveEnter();poll()}}
+function next(){const p=SL[cur].querySelector('.pas:not(.vu)');if(p){p.classList.add('vu');return}
+ const sl=SL[cur];if(typeof LIVE!=='undefined'&&LIVE&&ADMIN&&sl.dataset.lv&&liveSt&&liveSt.status==='open'){adm(LV[sl.dataset.lv].kind==='poll'?'reveal':'close').then(poll);return}
+ show(cur+1)}
+function prev(){show(cur-1,true)}
+$('#nx').onclick=next;$('#pv').onclick=prev;
+addEventListener('keydown',e=>{if($('#som').classList.contains('on')){if(e.key==='Escape')$('#som').classList.remove('on');return}
+if(e.target&&e.target.tagName==='VIDEO'&&[' ','ArrowLeft','ArrowRight'].includes(e.key))return;
+if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}});
+$('#piste').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();show(Math.floor((e.clientX-r.left)/r.width*SL.length))};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#som-l').innerHTML=SL.map((e,i)=>`<li class="${e.classList.contains('chap')?'ch':''}" data-i="${i}">${i+1}. ${e.dataset.t}</li>`).join('');
+$('#som-b').onclick=()=>$('#som').classList.add('on');
+$('#som').onclick=e=>{const l=e.target.closest('li');if(l){$('#som').classList.remove('on');show(+l.dataset.i)}else if(e.target.id==='som')$('#som').classList.remove('on')};
+const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h);
+
+
+// ---------- LIVE ENGINE (salle WebSocket du site)
+var ROOM='nonverbal-2026',rc=null,Qcur=null,ADMIN=LIVE,liveSt=null,EPOCH=null,CONN=false;
+try{EPOCH=localStorage.getItem('nonverbal-ep')}catch(e){}
+if(!EPOCH){EPOCH=String(Date.now());try{localStorage.setItem('nonverbal-ep',EPOCH)}catch(e){}}
+function RC(room,onChange){let ws=null,me=null,conn=false,pres={};const peers=new Map(),when=new Map();
+  function open(){try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(room))}catch(e){setTimeout(open,3000);return}
+    ws.onopen=()=>{conn=true;onChange('conn',true);ws.send(JSON.stringify({t:'p',p:pres}))};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.t==='hello'){me=m.you;peers.clear();when.clear();(m.peers||[]).forEach(x=>{peers.set(x.id,x.p||{});when.set(x.id,Date.now())});onChange('peers')}
+      else if(m.t==='u'){peers.set(m.peer,m.p||{});when.set(m.peer,Date.now());onChange('peers')}
+      else if(m.t==='l'){peers.delete(m.peer);when.delete(m.peer);onChange('peers')}};
+    ws.onclose=()=>{conn=false;me=null;onChange('conn',false);setTimeout(open,1500)};ws.onerror=()=>{}}
+  open();setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"t":"ping"}')},25000);
+  return{set(p){Object.assign(pres,p);if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',p:pres}))},peers:()=>peers,when:()=>when,me:()=>me}}
+function pubQ(q){if(!q)return null;const o={id:q.id,kind:q.kind,n:q.n,status:q.status,opened:q.opened};if(q.status==='revealed'&&q.correct!=null)o.correct=q.correct;return o}
+function sceneSet(q){Qcur=q;if(rc)rc.set({role:'scene',ep:EPOCH,q:pubQ(q)})}
+function adm(op,x){
+  if(op==='open'){sceneSet({id:x.id,kind:x.kind,n:x.n,correct:x.correct,status:'open',opened:Date.now()})}
+  else if((op==='close'||op==='reveal')&&Qcur){Qcur.status=op==='close'?'closed':'revealed';sceneSet(Qcur)}
+  else if(op==='reset'){EPOCH=String(Date.now());try{localStorage.setItem('nonverbal-ep',EPOCH)}catch(e){}sceneSet(null)}
+  return Promise.resolve({ok:true})}
+function tels(){const m=new Map();if(!rc)return m;for(const p of rc.peers().values()){if(p&&p.role==='tel'&&p.pid&&p.ep===EPOCH)m.set(p.pid,p)}return m}
+if(LIVE){
+  rc=RC(ROOM,(k,v)=>{if(k==='conn'){CONN=v;if(v)rc.set({role:'scene',ep:EPOCH,q:pubQ(Qcur)})}poll()});
+  const b=$('#adm');if(b){let t=0;b.onclick=()=>{if(Date.now()-t>3000){t=Date.now();b.textContent='Tout effacer ?';setTimeout(()=>b.textContent='↺ Remise à zéro',3000);return}t=0;b.textContent='↺ Remise à zéro';adm('reset');poll()}}
+  document.querySelectorAll('.lvqr .qrbox,.joinbig .qrbox').forEach(e=>e.innerHTML=qrSVG(PHONE_URL));
+  document.querySelectorAll('.lvurl').forEach(e=>e.textContent=PHONE_URL.replace(/^https?:\/\//,''));
+  document.querySelectorAll('.lvctl').forEach(el=>{el.innerHTML='<button class="btn r" data-o="open">Ouvrir</button><button class="btn" data-o="close">Fermer</button><button class="btn v" data-o="reveal">Révéler</button>';el.style.display='flex';el.style.gap='10px';
+    el.onclick=e=>{const o=e.target.dataset.o;if(!o)return;const sl=e.target.closest('.slide');const id=sl.dataset.lv;if(o==='open'){const L=LV[id];adm('open',{id,kind:L.kind,n:L.opts.length||2,correct:L.correct})}else adm(o);poll()}});
+  liveEnter()}
+else{const b=$('#adm');if(b)b.style.display='none'}
+function liveEnter(){const sl=SL[cur];if(!LIVE||!rc||!sl||!sl.dataset.lv)return;const id=sl.dataset.lv,L=LV[id];if(!Qcur||Qcur.id!==id)adm('open',{id,kind:L.kind,n:L.opts.length||2,correct:L.correct});poll()}
+const LETT='ABCDEFGH';
+function stTxt(q,id){if(!CONN)return 'hors ligne';if(!q||q.id!==id)return 'en attente';return q.status==='open'?'● vote ouvert':q.status==='closed'?'vote clos':'réponse révélée'}
+function poll(){if(!LIVE||!rc)return;const sl=SL[cur];if(!sl)return;
+  try{const T=tels();
+  if(sl.dataset.lv){const id=sl.dataset.lv,L=LV[id];const q=Qcur&&Qcur.id===id?Qcur:null;liveSt=q;
+    let total=0;const counts=L.opts.map(()=>0),wc={};
+    for(const p of T.values()){const v=p.a&&p.a[id];if(v===undefined||v===null)continue;total++;if(L.kind==='poll'){if(counts[v]!==undefined)counts[v]++}else{const w=String(v).toLowerCase().slice(0,30);wc[w]=(wc[w]||0)+1}}
+    sl.querySelector('.lvst').textContent=stTxt(Qcur,id);
+    sl.querySelector('.lvn').textContent=(q?total+' réponse'+(total>1?'s':''):'')+' · '+T.size+' connecté'+(T.size>1?'s':'');
+    const body=sl.querySelector('.lvbody');
+    if(L.kind==='poll'){const mx=Math.max(1,...counts);const rev=q&&q.status==='revealed';
+      if(body.children.length!==L.opts.length){body.innerHTML=L.opts.map((o,i)=>`<div class="lvr"><i></i><b>${LETT[i]}</b><span></span><em>0</em></div>`).join('');body.querySelectorAll('span').forEach((e,i)=>e.textContent=L.opts[i])}
+      body.querySelectorAll('.lvr').forEach((row,i)=>{row.querySelector('i').style.width=(counts[i]/mx*100)+'%';row.querySelector('em').textContent=counts[i];row.classList.toggle('bon',!!rev&&L.correct===i);row.classList.toggle('off',!!rev&&L.correct!=null&&L.correct!==i)})}
+    else{const w=Object.entries(wc).map(([w,c])=>({w,c})).sort((a,b)=>b.c-a.c||(a.w<b.w?-1:1)).slice(0,40);body.className='lvbody lvcloud';body.style.width='calc(100% - 360px)';const mx=Math.max(1,...w.map(x=>x.c));const sig=JSON.stringify(w);if(body.dataset.sig!==sig){body.dataset.sig=sig;body.innerHTML='';w.forEach((x,i)=>{const e=document.createElement('span');e.textContent=x.w;e.style.fontSize=(30+x.c/mx*60)+'px';e.style.color=['#fff','#FFD84D','#fff','#FF4F8B'][i%4];body.appendChild(e)})}}
+  }else if(sl.dataset.lb){const top=[...T.values()].sort((a,b)=>(b.sc||0)-(a.sc||0)).slice(0,10);const box=sl.querySelector('#lbbox');const mx=Math.max(1,...top.map(t=>t.sc||0));box.innerHTML='';top.forEach((t,i)=>{const row=document.createElement('div');row.className='lvr'+(i===0?' bon':'');row.innerHTML='<i></i><b></b><span></span><em></em>';row.querySelector('i').style.width=((t.sc||0)/mx*100)+'%';row.querySelector('b').textContent=i+1;row.querySelector('span').textContent=String(t.name||'').slice(0,20);row.querySelector('em').textContent=(t.sc||0)+' pts';box.appendChild(row)});sl.querySelector('.lbn').textContent=T.size+' joueur'+(T.size>1?'s':'')}
+  else if(sl.dataset.lj){sl.querySelector('.lbn').textContent=T.size}
+  }catch(e){}}
+setInterval(poll,700);
+
+// ---------- widgets
+function confetti(){const c=$('#cf'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=[...Array(90)].map(()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,c:`hsl(${Math.random()*360},90%,60%)`,r:Math.random()*6+3}));let f=0;(function t(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;g.fillStyle=p.c;g.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++f<80)requestAnimationFrame(t);else g.clearRect(0,0,c.width,c.height)})()}
+function chips(id,boxId,data,render){const el=$(id);el.innerHTML=data.map((d,i)=>`<button class="btn" data-i="${i}">${d[0]}</button>`).join('');
+ function sel(i){el.querySelectorAll('.btn').forEach((c,j)=>c.classList.toggle('on',i===j));$(boxId).innerHTML=render(data[i],i)}
+ el.onclick=e=>{if(e.target.dataset.i!==undefined)sel(+e.target.dataset.i)};sel(0);return sel}
+function nuage(id,words){const el=$(id);el.innerHTML=words.map(a=>`<button>${a}</button>`).join('');el.onclick=e=>{if(e.target.tagName==='BUTTON')e.target.classList.toggle('on')}}
+nuage('#nuage',['Regard','Geste','Posture','Silence','Sourire','Distance','Voix','Mimique','Émotion','Tenue']);
+nuage('#sil',['La colère','Le respect','L’indifférence','Le doute','L’écoute']);
+
+// galerie de visages
+const GAL=[['f01','Le nez froncé : la grimace'],['f02','Un sourire, la main près de la bouche'],['f03','La langue tirée'],['f04','Le regard fixe, la bouche fermée'],['f05','La bouderie'],['f06','Seize expressions, un seul visage'],['f07','Seule sous la pluie'],['f08','La tête dans les mains'],['f09','Les pleurs'],['f10','Cinq visages, cinq émotions'],['f11','Le rire aux yeux fermés'],['f12','Une larme']];
+$('#gal-th').innerHTML=GAL.map((g,i)=>`<button data-i="${i}"><img src="img/${g[0]}.jpg" alt="${g[1]}"></button>`).join('');
+function gal(i){$('#gal-img').src='img/'+GAL[i][0]+'.jpg';$('#gal-cap span').textContent=GAL[i][1]+' : et vous, qu’y lisez-vous ?';document.querySelectorAll('#gal-th button').forEach((b,j)=>b.classList.toggle('on',i===j))}
+$('#gal-th').onclick=e=>{const b=e.target.closest('button');if(b)gal(+b.dataset.i)};gal(0);
+
+// définition : mots
+const MO=[['Corps','Le support de tout message non verbal : posture, gestes, apparence.'],['Éthologie','L’étude du comportement des espèces, humains compris.'],['Langage','Un langage du corps qui accompagne, complète ou contredit les mots.'],['Postures','La manière de tenir son corps : elle exprime une attitude.'],['Ethnologie','Les codes gestuels varient selon les cultures.'],['Silence','Il fait partie intégrante de la communication.'],['Geste','Du mouvement qui rythme la parole à l’emblème qui remplace les mots.'],['Émotion','Elle se lit d’abord sur le visage.'],['Psychologie','Ce que le non verbal reflète de la personne.'],['Expressions','Les mimiques du visage : joie, colère, tristesse…'],['Code','Un système de signes à décoder, souvent propre à un groupe.']];
+chips('#mots-chips','#mots-box',MO,d=>`<b>${d[0].toUpperCase()}</b><span>${d[1]}</span>`);
+
+// frise théories
+const FR=[['Antiquité','L’action : l’orateur grec ou romain soigne son image pour persuader. Les gladiateurs communiquent par le pouce.'],['1872','Darwin publie L’Expression des émotions chez l’homme et les animaux.'],['1892','École de Chicago : l’interactionnisme symbolique, le sens naît de l’interaction.'],['1952','Birdwhistell invente la kinésique : moins de 30 à 35 % du sens social passe par les mots.'],['1955','École de Palo Alto : communication digitale et analogique, double contrainte.']];
+$('#fr-chips').innerHTML=FR.map((f,i)=>`<button data-i="${i}"><i></i><b>${f[0]}</b></button>`).join('');
+function fr(i){document.querySelectorAll('#fr-chips button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#fr-box').innerHTML=`<b>${FR[i][0]}</b><span>${FR[i][1]}</span>`}
+$('#fr-chips').onclick=e=>{const b=e.target.closest('button');if(b)fr(+b.dataset.i)};fr(0);
+
+// mehrabian
+const MB=[['Visuel',55,'Posture, regard, gestes, tenue : 55 % de l’interprétation.'],['Ton et voix',38,'Le ton et la voix comptent pour 38 %.'],['Sens des mots',7,'Le sens des mots ne compterait que pour 7 %. La communication non verbale est donc reconnue.']];
+$('#meh').innerHTML=MB.map((m,i)=>`<button class="mbar" data-i="${i}"><span class="l">${m[0]}</span><span class="t"><i style="width:0" data-w="${m[1]}"></i></span><span class="p">${m[1]} %</span></button>`).join('');
+setTimeout(()=>document.querySelectorAll('#meh i').forEach(i=>i.style.width=i.dataset.w+'%'),300);
+$('#meh').onclick=e=>{const b=e.target.closest('.mbar');if(b)$('#meh-box').textContent=MB[b.dataset.i][2]};
+
+// distances
+const DI=[['Intime','moins de 45 cm','Vision aiguë, grossissement des détails, toucher, olfaction, pression, chaleur, registre sonore faible.',70],['Personnelle','46 cm à 1,25 m','Vision précise des détails, toucher, olfaction, pression, registre sonore normal.',130],['Sociale','1,26 à 3,65 m','Vision précise de l’ensemble de la personne, olfaction rare, registre sonore plus élevé.',200],['Publique','3,66 à 7,5 m','Vision d’ensemble de la personne, registre sonore élevé.',265]];
+const DCOL=['#FF4F8B','#FFD84D','#3BD98A','#5AA9FF'];
+function drawDist(k){$('#dist-svg').innerHTML=[3,2,1,0].map(i=>`<circle class="ring" data-i="${i}" cx="280" cy="280" r="${DI[i][3]}" fill="${DCOL[i]}" fill-opacity="${k===i?.9:.25}" stroke="#fff" stroke-width="${k===i?6:2}"/>`).join('')+`<circle cx="280" cy="280" r="16" fill="#fff"/><text x="280" y="338" text-anchor="middle" font-size="22" font-family="Menlo,monospace" fill="#fff" font-weight="700">vous</text>`}
+const selD=chips('#dist-chips','#dist-box',DI,(d,i)=>{drawDist(i);return `<b>${d[0].toUpperCase()}</b><span><b style="font-size:34px;display:block">${d[1]}</b>${d[2]}</span>`});
+$('#dist-svg').onclick=e=>{const r=e.target.closest('.ring');if(r)selD(+r.dataset.i)};
+
+// gestes 4 familles
+const GE=[['Autocentrés','Contact physique avec le visage ou le corps : main soutenant le menton, se gratter, toucher ses cheveux, réajuster ses lunettes. Ils peuvent montrer une activité mentale : réflexion, préoccupation, ou un moyen de se donner une contenance et de gérer l’émotion.'],['Rythmiques','Ils donnent un tempo à la parole : mouvements semi-conscients des mains, bras, doigts, tête, sourcils. Amples et centrifuges, ou courts et près du corps.'],['Déictiques','Index, bras, menton qui pointent : un fléchage visuel qui dirige l’attention, et peut aussi autoriser à agir ou à parler (attribution de la parole).'],['Emblèmes','Ils remplacent les mots : pouce dressé, bras d’honneur… Pas tous universels : l’interprétation varie selon les cultures.']];
+chips('#ges4-chips','#ges4-box',GE,d=>`<b>${d[0].toUpperCase()}</b><span>${d[1]}</span>`);
+
+// émotions
+const EM=[['La colère','Regard fixe, renfrognement du visage, serrement des sourcils et de la mâchoire.'],['La joie','Plissement des yeux, ouverture de la bouche, rehaussement des joues.'],['La tristesse','Abaissement des coins de la bouche, regard vers le bas, affaissement général des traits.'],['La peur','Écarquillement des yeux, ouverture de la bouche, tremblement du visage, sourcils relevés à l’intérieur et abaissés à l’extérieur.'],['La surprise','Écarquillement des yeux, ouverture de la bouche, relèvement des sourcils.'],['Le dégoût','Rétrécissement des yeux, grimace de la bouche, plissement du nez.']];
+chips('#emo-chips','#emo-box',EM,d=>`<b>${d[0].toUpperCase()}</b><span>${d[1]}</span>`);
+
+// gestes politiques
+const PO=[['Mains dans les poches','L’homme politique se cache, exprime de la nonchalance.'],['Doigts en faisceau','On porte le message d’un groupe.'],['Objet en main','Permet de rester calme et de gérer la pression.'],['Paumes vers le haut','Il tente de rallier le public à son idée : un geste de supplication.'],['Index levé','Le « Je », l’affirmation et l’autorité : le geste du leader.']];
+chips('#pol-chips','#pol-box',PO,d=>`<b>${d[0]}</b><span>${d[1]}</span>`);
+
+// recruteurs
+const DR=[['Le regard',91.5,'Droit dans les yeux quelles que soient les questions. Le contact visuel est déterminant pour 91,5 % des DRH.'],['La gestuelle',90,'Jambes ou bras croisés, mains jointes ou ouvertes, position assise : primordial pour 90 % des DRH.'],['La poignée de main',87,'Franche et ferme : 87 % des DRH y sont sensibles.'],['La prise de parole',87,'87 % des DRH regardent si vous joignez le geste à la parole, si vous triturez un objet…']];
+$('#drh').innerHTML=DR.map((m,i)=>`<button class="mbar" data-i="${i}"><span class="l">${m[0]}</span><span class="t"><i style="width:0" data-w="${m[1]}"></i></span><span class="p">${String(m[1]).replace('.',',')} %</span></button>`).join('');
+setTimeout(()=>document.querySelectorAll('#drh i').forEach(i=>i.style.width=i.dataset.w+'%'),300);
+$('#drh').onclick=e=>{const b=e.target.closest('.mbar');if(b)$('#drh-box').textContent=DR[b.dataset.i][2]};
+
+// checklist
+const N=['Je regarde mon interlocuteur dans les yeux.','Ma poignée de main est franche et ferme.','Je me tiens droit, le buste ouvert.','Je vais vers l’avant plutôt que de reculer.','Mes gestes accompagnent mes mots, naturellement.','J’évite de triturer un objet ou de me toucher le visage.','Je souris franchement quand c’est approprié.','Je varie le ton, le débit et le volume de ma voix.','Je respecte la bonne distance selon la situation.','Je sais me taire et écouter.'];
+$('#ck-nv').innerHTML=N.map(t=>`<button class="opt ck"><b></b><span>${t}</span></button>`).join('');
+function sc(){const n=document.querySelectorAll('.opt.ck.on').length;$('#ck-score').textContent=n+'/'+N.length;$('#ck-bar').style.width=(n/N.length*100)+'%';$('#ck-txt').textContent=n<4?'Choisissez 2 points à travailler.':n<8?'Bonne base, continuez.':'Prêt pour l’entretien.'}
+document.addEventListener('click',e=>{const o=e.target.closest('.opt.ck');if(o){o.classList.toggle('on');o.querySelector('b').textContent=o.classList.contains('on')?'✓':'';sc()}});sc();
+
+// quiz
+let qi=0,qs=0;
+function quiz(){if(!$('#qz'))return;const q=Q[qi];if(!q){$('#qk').textContent='Résultat';$('#qz').innerHTML=`<h2>${qs}/${Q.length}</h2><p class="lead">${qs>=Q.length*.8?'Excellent !':qs>=Q.length*.5?'Pas mal, relisez les théories et les gestes.':'Reprenez le module depuis le début.'}</p><div><button class="btn r" id="rq">Rejouer</button></div>`;$('#rq').onclick=()=>{qi=0;qs=0;quiz()};if(qs>=Q.length*.8)confetti();return}
+$('#qk').textContent=`Question ${qi+1} / ${Q.length}`;$('#qz').innerHTML=`<div class="question" style="font-size:44px">${q[0]}</div><div class="opts">${q[1].map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABC'[i]}</b><span>${o}</span></button>`).join('')}</div><div class="fb" id="qf"></div>`}
+if($('#qz'))$('#qz').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled||!Q[qi])return;const ok=+b.dataset.i===Q[qi][2];if(ok){qs++;confetti()}document.querySelectorAll('#qz .opt').forEach((o,i)=>{o.disabled=true;if(i===Q[qi][2])o.classList.add('bon');else if(o===b)o.classList.add('mauvais')});$('#qf').innerHTML=(ok?'✅ Bravo. ':'❌ Réponse : '+Q[qi][1][Q[qi][2]]+'. ')+'<button class="btn" id="qn">Suivant →</button>';$('#qn').onclick=()=>{qi++;quiz()}};quiz();
+</script>
+</body>
+</html>

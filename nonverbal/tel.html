@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Live · Communication non verbale</title>
+<style>
+:root{--bg:#2830E6;--ink:#0A0A0E;--sous:#FFD84D;--rose:#FF4F8B;--vert:#3BD98A;--rouge:#FF5A4F}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:'Avenir Next','Segoe UI','Helvetica Neue',Arial,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font:700 13px Menlo,Consolas,monospace}
+header i{font-style:normal;color:var(--sous)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding-bottom:30px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;margin:0;font-weight:800}
+p{margin:0;font-size:18px;line-height:1.4}
+.mut{opacity:.8}
+input[type=text]{width:100%;font:700 22px inherit;padding:16px;border-radius:14px;border:3px solid #fff;background:rgba(0,0,0,.25);color:#fff;outline:none}
+input::placeholder{color:rgba(255,255,255,.6)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--sous);color:#14121c;border:0;border-radius:14px;padding:16px 20px;font-weight:800;font-size:20px;width:100%}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:rgba(0,0,0,.25);border:3px solid rgba(255,255,255,.25);border-radius:16px;padding:16px;font-size:20px;font-weight:700;margin-bottom:10px}
+.opt b{flex:none;width:42px;height:42px;border-radius:10px;background:var(--rose);display:grid;place-items:center;font-size:22px}
+.opt.sel{border-color:var(--sous);background:rgba(255,216,77,.18)}
+.opt.bon{border-color:var(--vert);background:rgba(59,217,138,.25)}
+.opt.mauvais{border-color:var(--rouge);opacity:.8}
+.pill{display:inline-block;font:700 14px Menlo,Consolas,monospace;background:rgba(0,0,0,.3);border-radius:99px;padding:4px 12px}
+.big{font-size:64px;font-weight:900;color:var(--sous);line-height:1}
+.pulse{animation:p 1.6s infinite}@keyframes p{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><span>COMMUNICATION NON VERBALE · <i>live</i></span><span id="who"></span></header>
+<main id="m"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROOM='nonverbal-2026',L='ABCDEFGH';
+let S={pid:'p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36),name:'',ep:'',a:{},sc:0,scored:{},tans:{}};
+try{const o=JSON.parse(localStorage.getItem('nonverbal-tel')||'null');if(o&&o.pid)S=Object.assign(S,o)}catch(e){}
+const t0={};
+function save(){try{localStorage.setItem('nonverbal-tel',JSON.stringify(S))}catch(e){}}
+function RC(room,onChange){let ws=null,pres={};const peers=new Map(),when=new Map();
+  function open(){try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(room))}catch(e){setTimeout(open,3000);return}
+    ws.onopen=()=>{onChange('conn',true);ws.send(JSON.stringify({t:'p',p:pres}))};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.t==='hello'){peers.clear();when.clear();(m.peers||[]).forEach(x=>{peers.set(x.id,x.p||{});when.set(x.id,Date.now())});onChange('peers')}
+      else if(m.t==='u'){peers.set(m.peer,m.p||{});when.set(m.peer,Date.now());onChange('peers')}
+      else if(m.t==='l'){peers.delete(m.peer);when.delete(m.peer);onChange('peers')}};
+    ws.onclose=()=>{onChange('conn',false);setTimeout(open,1500)};ws.onerror=()=>{}}
+  open();setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"t":"ping"}')},25000);
+  return{set(p){Object.assign(pres,p);if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',p:pres}))},peers:()=>peers,when:()=>when}}
+let rc=null,conn=false,rendered='';
+function pub(){if(rc&&S.name)rc.set({role:'tel',pid:S.pid,name:S.name,ep:S.ep,a:S.a,sc:S.sc})}
+function scene(){let best=null,bt=-1;for(const[id,p]of rc.peers()){if(p&&p.role==='scene'){const t=rc.when().get(id)||0;if(t>bt){bt=t;best=p}}}return best}
+function rank(){let n=1;for(const p of rc.peers().values()){if(p&&p.role==='tel'&&p.pid!==S.pid&&p.ep===S.ep&&(p.sc||0)>S.sc)n++}return n}
+function setWho(){$('#who').textContent=S.name}
+function join(){setWho();rendered='join';
+  $('#m').innerHTML=`<h1>Rejoignez le live</h1><p class="mut">Choisissez un pseudo, puis répondez aux questions affichées à l’écran.</p><input id="nm" type="text" maxlength="20" placeholder="Votre pseudo" autocomplete="nickname"><button class="btn" id="go">Entrer</button>`;
+  const go=()=>{const v=$('#nm').value.trim();if(!v)return;S.name=v.slice(0,20);save();pub();rendered='';render()};
+  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+function wait(t,p){const k='wait|'+t;if(rendered===k)return;rendered=k;$('#m').innerHTML=`<span class="pill">${esc(S.name)}</span><h1 class="pulse">${t}</h1><p class="mut">${p||'La prochaine question va apparaître ici.'}</p>`}
+function answer(q,v){if(q.status!=='open')return;S.a[q.id]=v;S.tans[q.id]=Date.now();save();pub();rendered='';render()}
+function render(){
+  if(!rc)return;if(!S.name){if(rendered!=='join')join();return}
+  setWho();
+  if(!conn){wait('Connexion…','Vérifiez votre réseau.');return}
+  const sc=scene();
+  if(!sc){wait('En attente de l’animateur…','Restez sur cette page.');return}
+  if(sc.ep&&sc.ep!==S.ep){S={pid:S.pid,name:S.name,ep:sc.ep,a:{},sc:0,scored:{},tans:{}};save();pub()}
+  const q=sc.q;
+  if(!q){wait('Regardez l’écran…');return}
+  if(q.status==='open'&&!t0[q.id])t0[q.id]=Date.now();
+  if(q.status==='revealed'&&q.kind==='poll'&&q.correct!=null&&S.scored[q.id]===undefined){
+    let pts=0;if(S.a[q.id]!==undefined&&+S.a[q.id]===+q.correct){const el=Math.max(0,Math.floor(((S.tans[q.id]||Date.now())-(t0[q.id]||S.tans[q.id]||Date.now()))/1000));pts=100+Math.max(0,100-4*el)}
+    S.scored[q.id]=pts;S.sc+=pts;save();pub()}
+  const mine=S.a[q.id];const done=mine!==undefined&&mine!==null;
+  const sig=q.id+'|'+q.status+'|'+(done?mine:'')+'|'+S.sc+'|'+(q.status==='revealed'?rank():'');
+  if(sig===rendered)return;rendered=sig;
+  if(q.kind==='cloud'){
+    if(q.status==='open'){
+      $('#m').innerHTML=`<span class="pill">Question ouverte</span><h2>${done?'Réponse envoyée ✓':'Votre réponse, en un mot :'}</h2>${done?`<p class="big" style="font-size:40px">${esc(mine)}</p><p class="mut">Vous pouvez la modifier.</p>`:''}<input id="w" type="text" maxlength="30" placeholder="Un mot ou une courte phrase" autocomplete="off"><button class="btn" id="sd">${done?'Modifier':'Envoyer'}</button>`;
+      const send=()=>{const v=$('#w').value.trim().toLowerCase().slice(0,30);if(v)answer(q,v)};
+      $('#sd').onclick=send;$('#w').onkeydown=e=>{if(e.key==='Enter')send()}
+    }else $('#m').innerHTML=`<span class="pill">Vote clos</span><h1>Merci !</h1><p class="mut">Regardez les résultats à l’écran.</p>`;
+    return}
+  if(q.status==='open'){
+    const cur=done?+mine:null;
+    $('#m').innerHTML=`<span class="pill">Question en cours</span><h2>${done?'Réponse envoyée ✓':'Choisissez votre réponse'}</h2><div>${Array.from({length:q.n},(_,i)=>`<button class="opt${cur===i?' sel':''}" data-i="${i}"><b>${L[i]}</b>${cur===i?'Votre choix':'Réponse '+L[i]}</button>`).join('')}</div>${done?'<p class="mut">Vous pouvez changer tant que le vote est ouvert.</p>':''}`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(q,+b.dataset.i))
+  }else if(q.status==='closed'){
+    $('#m').innerHTML=`<span class="pill">Vote clos</span><h1>${done?'Réponse enregistrée':'Trop tard !'}</h1><p class="mut">Réponse attendue à l’écran…</p>`;
+  }else{
+    const ok=done&&q.correct!=null&&(+mine===+q.correct);
+    $('#m').innerHTML=`<span class="pill">${esc(S.name)}</span><h1>${!done?'Pas de réponse':q.correct==null?'Réponse enregistrée':ok?'Bonne réponse ✓':'Raté ✗'}</h1>${q.correct!=null?`<p>Bonne réponse : <b>${L[q.correct]}</b></p><p class="big">${S.sc} pts</p><p class="mut">Vous êtes n°${rank()}</p>`:''}`;
+  }
+}
+rc=RC(ROOM,(k,v)=>{if(k==='conn'){conn=v;if(v)pub()}rendered=k==='conn'?'':rendered;render()});
+if(S.name)setWho();else join();
+setInterval(render,1000);
+</script>
+</body>
+</html>
