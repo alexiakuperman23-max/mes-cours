@@ -136,6 +136,19 @@ mark{background:none;color:var(--sous)}
 #musbox .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--mono);font-size:14px;color:#fff}
 #musbox .mh button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
 #musbox iframe{width:100%;height:352px;border:0;border-radius:12px;display:block}
+.cover{background:linear-gradient(180deg,#171c9a 0%,#2830E6 55%,#3a45ff 100%)!important}
+.cover .xtree{right:20px;top:150px;width:700px;height:610px}
+#snow{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.gar{position:absolute;left:0;top:44px;width:1600px;height:110px;z-index:3;pointer-events:none}
+.gar circle{animation:bl 1.4s ease-in-out infinite alternate}
+@keyframes bl{from{opacity:.25}to{opacity:1;filter:drop-shadow(0 0 8px currentColor)}}
+.bl .b1{animation:bl 1.2s ease-in-out infinite alternate}.bl .b2{animation:bl 1.7s .3s ease-in-out infinite alternate}.bl .b3{animation:bl 1.4s .6s ease-in-out infinite alternate}.bl .b4{animation:bl 2s .9s ease-in-out infinite alternate}
+.tin{animation:tin 2s linear infinite}@keyframes tin{to{stroke-dashoffset:-30}}
+.star{transform-origin:360px 62px;animation:star 2.2s ease-in-out infinite alternate}@keyframes star{from{transform:scale(.92) rotate(-6deg)}to{transform:scale(1.1) rotate(6deg)}}
+.glow{animation:glow 2.2s ease-in-out infinite alternate}@keyframes glow{from{opacity:.4}to{opacity:1}}
+.sleigh{position:absolute;top:84px;left:0;z-index:2;pointer-events:none;animation:fly 18s linear infinite;opacity:.9}
+@keyframes fly{0%{transform:translate(-460px,40px) rotate(4deg)}50%{transform:translate(800px,-10px) rotate(-2deg)}100%{transform:translate(1720px,40px) rotate(4deg)}}
+.rd{animation:gallop .5s ease-in-out infinite alternate;transform-origin:200px 100px}@keyframes gallop{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
 canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
 .fb{font-size:26px;font-weight:600;min-height:40px}
 .mbar{display:flex;align-items:center;gap:18px;font-size:28px;font-weight:700;background:none;border:0;text-align:left;width:100%}
@@ -168,7 +181,30 @@ add({p:part,t:title,c:c||col(),cls:'lv',attrs:{lv:id},html:`<div class="in"><p c
 function LB(part,title,c){add({p:part,t:title,c:c||col(),cls:'lv',attrs:{lb:'1'},html:`<div class="in"><p class="kick">Classement</p><h2>${title}</h2><div class="lvlb" id="lbbox"></div><p class="note"><span class="lbn"></span></p></div>`})}
 function JOIN(){add({p:'Ouverture',t:'Rejoignez le live',c:'violet',cls:'lv',attrs:{lj:'1'},html:`<div class="in"><p class="kick">Interactif</p><div class="joinbig"><div class="qrbox"></div><div style="display:flex;flex-direction:column;gap:18px"><h2>Scannez pour participer</h2><p class="lead">Ouvrez l’appareil photo de votre téléphone, puis choisissez un pseudo.</p><p class="lvurl" style="font-family:var(--mono);font-size:20px;color:var(--sous);word-break:break-all"></p><div class="reponse"><b>CONNECTÉS</b><span class="lbn">0</span></div></div></div></div>`})}
 // ---------- COVER
-add({p:'Ouverture',t:'Couverture',c:'',cls:'cover',html:`<svg class="ecrans" viewBox="0 0 720 620" aria-hidden="true"><rect x="60" y="40" width="600" height="300" rx="22" fill="#121219" stroke="#FFD84D" stroke-opacity=".5" stroke-width="3"/><rect x="90" y="70" width="540" height="56" rx="12" fill="#FF5A4F"/><text x="115" y="108" font-family="Menlo,monospace" font-size="26" font-weight="700" fill="#fff">⚠ FLASH INFO · CRISE EN COURS</text><g fill="#fff" fill-opacity=".8"><rect x="90" y="160" width="400" height="12" rx="6"/><rect x="90" y="190" width="320" height="12" rx="6"/><rect x="90" y="220" width="360" height="12" rx="6"/></g><circle cx="540" cy="250" r="50" fill="#1b1b25" stroke="#FFD84D" stroke-width="3"/><text x="540" y="262" text-anchor="middle" font-size="30" font-family="Menlo,monospace" fill="#FFD84D">60:00</text><circle cx="520" cy="470" r="48" fill="#FFD84D"/><circle cx="590" cy="500" r="40" fill="#3BD98A"/><circle cx="650" cy="460" r="42" fill="#5AA9FF"/><circle cx="560" cy="550" r="36" fill="#FF5A4F"/><rect x="60" y="400" width="260" height="130" rx="22" fill="#121219" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><rect x="85" y="430" width="210" height="16" rx="8" fill="#FFD84D"/><rect x="85" y="462" width="150" height="14" rx="7" fill="#fff" fill-opacity=".6"/><rect x="85" y="490" width="180" height="14" rx="7" fill="#fff" fill-opacity=".35"/></svg><div class="in"><p class="kick">Module 2026 <span class="tag j">à jouer, pas à subir</span></p><h1>Crise&nbsp;: communiquer</h1><p class="lead"><mark>Comprendre la crise, réagir vite, parler juste.</mark> Un cours à explorer clic après clic.</p><p class="note">Flèches ← → ou espace pour avancer. Touchez les éléments interactifs.</p></div>`});
+add({p:'Ouverture',t:'Couverture',c:'',cls:'cover',html:`<svg class="ecrans xtree" viewBox="0 0 720 620" aria-hidden="true">
+<defs><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbf71"/><stop offset="1" stop-color="#0d6b3a"/></linearGradient><radialGradient id="gs" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="360" cy="585" rx="300" ry="26" fill="#fff" opacity=".9"/>
+<rect x="335" y="505" width="50" height="70" rx="6" fill="#7a4a21"/>
+<polygon points="360,230 130,420 590,420" fill="url(#gt)"/>
+<polygon points="360,150 150,340 570,340" fill="url(#gt)"/>
+<polygon points="360,70 185,250 535,250" fill="url(#gt)"/>
+<polygon points="360,330 90,520 630,520" fill="url(#gt)"/>
+<path d="M205 205 Q360 250 515 205" stroke="#FFD84D" stroke-width="5" fill="none" stroke-dasharray="3 12" stroke-linecap="round" class="tin"/>
+<path d="M165 320 Q360 375 555 320" stroke="#FF4F8B" stroke-width="5" fill="none" stroke-dasharray="3 12" stroke-linecap="round" class="tin"/>
+<path d="M120 440 Q360 505 600 440" stroke="#fff" stroke-width="5" fill="none" stroke-dasharray="3 12" stroke-linecap="round" class="tin"/>
+<g class="bl"><circle cx="300" cy="175" r="11" fill="#FF5A4F" class="b1"/><circle cx="410" cy="190" r="11" fill="#FFD84D" class="b2"/><circle cx="330" cy="235" r="11" fill="#5AA9FF" class="b3"/><circle cx="240" cy="300" r="12" fill="#FFD84D" class="b2"/><circle cx="470" cy="295" r="12" fill="#FF5A4F" class="b1"/><circle cx="360" cy="310" r="12" fill="#fff" class="b4"/><circle cx="200" cy="410" r="13" fill="#FF5A4F" class="b3"/><circle cx="330" cy="425" r="13" fill="#5AA9FF" class="b1"/><circle cx="440" cy="415" r="13" fill="#FFD84D" class="b4"/><circle cx="530" cy="400" r="13" fill="#FF4F8B" class="b2"/><circle cx="160" cy="500" r="14" fill="#FFD84D" class="b4"/><circle cx="280" cy="505" r="14" fill="#fff" class="b2"/><circle cx="400" cy="510" r="14" fill="#FF5A4F" class="b3"/><circle cx="520" cy="505" r="14" fill="#5AA9FF" class="b1"/></g>
+<circle cx="360" cy="62" r="70" fill="url(#gs)" class="glow"/>
+<polygon points="360,22 372,52 404,52 378,71 388,102 360,83 332,102 342,71 316,52 348,52" fill="#FFD84D" class="star"/>
+<g><rect x="70" y="535" width="90" height="62" rx="6" fill="#FF4F8B"/><rect x="108" y="535" width="14" height="62" fill="#FFD84D"/><rect x="70" y="558" width="90" height="12" fill="#FFD84D"/>
+<rect x="560" y="545" width="80" height="52" rx="6" fill="#5AA9FF"/><rect x="592" y="545" width="14" height="52" fill="#fff"/><rect x="560" y="565" width="80" height="11" fill="#fff"/>
+<rect x="150" y="565" width="60" height="34" rx="5" fill="#FFD84D"/><rect x="174" y="565" width="12" height="34" fill="#FF5A4F"/></g>
+</svg>
+<canvas id="snow" width="1600" height="900"></canvas>
+<svg class="gar" viewBox="0 0 1600 110" aria-hidden="true"><path d="M0 18 Q100 80 200 18 T400 18 T600 18 T800 18 T1000 18 T1200 18 T1400 18 T1600 18" stroke="#0d3b24" stroke-width="5" fill="none"/>
+<g id="gbulbs"></g></svg>
+<div class="sleigh" aria-hidden="true"><svg viewBox="0 0 520 170" width="390" height="128"><g fill="#14121c" opacity=".92"><path d="M300 100 h150 q30 0 30 -28 v-18 q-20 14 -40 14 h-110 z"/><path d="M290 118 q80 18 190 4 q20 -3 18 -14" stroke="#FFD84D" stroke-width="6" fill="none"/><rect x="340" y="60" width="40" height="40" rx="8" fill="#FF4F8B"/><circle cx="360" cy="52" r="14" fill="#fcd8b0"/><path d="M346 48 q14 -26 28 0 z" fill="#FF4F8B"/>
+<g class="rd"><ellipse cx="180" cy="86" rx="46" ry="20"/><circle cx="238" cy="62" r="15"/><path d="M232 48 l-8 -22 m8 22 l6 -26 m-6 26 l14 -18"  stroke="#14121c" stroke-width="4" fill="none"/><path d="M148 100 l-8 36 M168 104 l-4 34 M196 104 l6 34 M214 98 l14 32" stroke="#14121c" stroke-width="6" stroke-linecap="round"/><circle cx="251" cy="60" r="5" fill="#FF5A4F"/></g>
+<g class="rd" transform="translate(-130 14) scale(.85)"><ellipse cx="180" cy="86" rx="46" ry="20"/><circle cx="238" cy="62" r="15"/><path d="M232 48 l-8 -22 m8 22 l6 -26 m-6 26 l14 -18" stroke="#14121c" stroke-width="4" fill="none"/><path d="M148 100 l-8 36 M168 104 l-4 34 M196 104 l6 34 M214 98 l14 32" stroke="#14121c" stroke-width="6" stroke-linecap="round"/></g></g></svg></div><div class="in"><p class="kick">Module 2026 <span class="tag j">à jouer, pas à subir</span><span class="tag">🎄 édition de Noël</span></p><h1>Crise&nbsp;: communiquer</h1><p class="lead"><mark>Comprendre la crise, réagir vite, parler juste.</mark> Un cours à explorer clic après clic.</p><p class="note">Flèches ← → ou espace pour avancer. Touchez les éléments interactifs.</p></div>`});
 
 if(LIVE)JOIN();
 // ---------- 1 REMEMBER
@@ -317,6 +353,16 @@ setInterval(poll,700);
 (()=>{const b=$('#mus'),box=$('#musbox');if(!b)return;let made=false;
 const tog=on=>{box.classList.toggle('on',on);b.classList.toggle('j',on);if(on&&!made){made=true;$('#musf').innerHTML='<iframe src="https://open.spotify.com/embed/playlist/37i9dQZF1DX0Yxoavh5qJV?theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Playlist de Noël"></iframe>'}};
 b.onclick=()=>tog(!box.classList.contains('on'));$('#musx').onclick=()=>tog(false)})();
+
+// ---------- AMBIANCE DE NOËL (page de couverture)
+(()=>{const cv=$('#snow'),g=$('#gbulbs');if(!cv||!g)return;
+const cols=['#FF5A4F','#FFD84D','#5AA9FF','#3BD98A','#FF4F8B'];let h='';
+for(let i=0;i<16;i++){const x=50+i*100,y=(i%2?30:62);const c=cols[i%5];h+=`<circle cx="${x}" cy="${y+6}" r="9" fill="${c}" style="color:${c};animation-delay:${(i%5)*.3}s"/>`}
+g.innerHTML=h;
+const sl=cv.closest('.slide'),x=cv.getContext('2d');
+const F=[...Array(130)].map(()=>({x:Math.random()*1600,y:Math.random()*900,r:Math.random()*3.5+1,v:Math.random()*1.2+.5,p:Math.random()*6.3}));
+let t=0;(function loop(){requestAnimationFrame(loop);if(!sl.classList.contains('on'))return;t+=.02;x.clearRect(0,0,1600,900);x.fillStyle='#fff';
+for(const f of F){f.y+=f.v;f.x+=Math.sin(t+f.p)*.6;if(f.y>910){f.y=-10;f.x=Math.random()*1600}x.globalAlpha=.55+f.r/8;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}x.globalAlpha=1})()})();
 // ---------- widgets
 function confetti(){const c=$('#cf'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=[...Array(90)].map(()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,c:`hsl(${Math.random()*360},90%,60%)`,r:Math.random()*6+3}));let f=0;(function t(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;g.fillStyle=p.c;g.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++f<80)requestAnimationFrame(t);else g.clearRect(0,0,c.width,c.height)})()}
 const AS=['Peur','Médias','Image dégradée','Urgence','Porte-parole','Rumeur','Silence','Scandale','Réseaux sociaux'];
