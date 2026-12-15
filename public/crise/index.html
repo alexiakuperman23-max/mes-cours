@@ -166,10 +166,11 @@ function S(p,t,body,o={}){add({p,t,c:o.c===undefined?col():o.c,cls:o.cls||'',htm
 function CH(p,n,t,l){add({p,t:t,c:'',cls:'chap',html:`<div class="gros">${n}</div><div class="in"><p class="kick">Partie ${n}</p><h2>${t}</h2><p class="lead">${l}</p></div>`})}
 
 
-const CL={'01':'Communication de crise (Europe 1)','02':'La communication de crise d’Air France','03':'Une communication de crise','04':'Clinton : le témoignage','05':'Costa Concordia : y a-t-il un pilote dans le bateau ?','06':'Vache folle : non-lieu pour Buffalo Grill','07':'Cahuzac : « depuis le début, c’est moi qui dis la vérité »','08':'Des souris dans une gigoteuse chez Carrefour','09':'Dimanche en politique : l’analyse de la gestuelle','10':'Expliquez-nous : la maladie de la vache folle','12':'Le crash du Concorde','13':'Les fails de La Redoute','14':'Macron-Trump : la politique par les gestes','15':'Valls : « Cahuzac nous a demandé pardon par texto »','16':'Le nuage de cendres de l’Eyjafjöll','17':'Sarkozy et Hollande : leurs gestes parlent','18':'Le scandale Clinton-Lewinsky','19':'TV5 Monde : « j’ai commis une faute morale »','20':'Twitter : l’outil devenu indispensable aux politiques','11':'Jeu d’influences : les stratèges de la communication (film complet)'};
+const CL={'01':'Communication de crise (Europe 1)','02':'La communication de crise d’Air France','03':'Une communication de crise','04':'Clinton : le témoignage','05':'Costa Concordia : y a-t-il un pilote dans le bateau ?','06':'Vache folle : non-lieu pour Buffalo Grill','07':'Cahuzac : « depuis le début, c’est moi qui dis la vérité »','08':'Des souris dans une gigoteuse chez Carrefour','09':'Dimanche en politique : l’analyse de la gestuelle','10':'Expliquez-nous : la maladie de la vache folle','12':'Le crash du Concorde','13':'Les fails de La Redoute','14a':'Macron-Trump : la politique par les gestes (1/2)','14b':'Macron-Trump : la politique par les gestes (2/2)','15':'Valls : « Cahuzac nous a demandé pardon par texto »','16':'Le nuage de cendres de l’Eyjafjöll','17':'Sarkozy et Hollande : leurs gestes parlent','18':'Le scandale Clinton-Lewinsky','19':'TV5 Monde : « j’ai commis une faute morale »','20':'Twitter : l’outil devenu indispensable aux politiques','11a':'Jeu d’influences · partie 1/4','11b':'Jeu d’influences · partie 2/4','11c':'Jeu d’influences · partie 3/4','11d':'Jeu d’influences · partie 4/4'};
+const VB=(location.protocol==='file:')?'videos/':'https://cdn.jsdelivr.net/gh/alexiakuperman23-max/mes-cours@a8ec4fbd8139e486071d5e66946aa46b17871dff/public/crise/videos/';
 function VID(p,page,cap,clips){const img=clips===1;
 if(img){add({p,t:'🖼 '+cap,c:'',cls:'vid img',html:`<img src="img/p${page}.jpg" alt="${cap}"><div class="cap"><b>IMAGE</b>${cap}</div>`});return}
-add({p,t:'▶ '+cap,c:'',cls:'vid'+(clips.length>1?' mc':''),html:`<img src="img/p${page}.jpg" alt="${cap}"><video controls preload="metadata" playsinline poster="img/p${page}.jpg" src="videos/v${clips[0]}.mp4"></video><div class="cap"><b>VIDÉO</b><span class="ct">${CL[clips[0]]}</span></div>${clips.length>1?`<div class="clips">${clips.map((c,i)=>`<button class="btn${i?'':' on'}" data-v="${c}">${CL[c]}</button>`).join('')}</div>`:''}`})}
+add({p,t:'▶ '+cap,c:'',cls:'vid'+(clips.length>1?' mc':''),html:`<img src="img/p${page}.jpg" alt="${cap}"><video controls preload="metadata" playsinline poster="img/p${page}.jpg" src="${VB}v${clips[0]}.mp4" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='videos/v${clips[0]}.mp4'}"></video><div class="cap"><b>VIDÉO</b><span class="ct">${CL[clips[0]]}</span></div>${clips.length>1?`<div class="clips">${clips.map((c,i)=>`<button class="btn${i?'':' on'}" data-v="${c}">${CL[c]}</button>`).join('')}</div>`:''}`})}
 function TC(p,word,sub){add({p,t:word,c:'',cls:'tc',html:`<div class="in"><h2>${word}</h2>${sub?`<p class="lead">${sub}</p>`:''}</div>`})}
 
 const LIVE=location.protocol==='https:'||location.protocol==='http:';
@@ -257,7 +258,7 @@ S('7 · Médias','Ce que veulent les médias',`<p class="kick">Les médias</p><h
 TC('7 · Médias','ITW TV','Interview télévisée');TC('7 · Médias','Nafissatou');VID('7 · Médias',61,'Nafissatou',['19']);TC('7 · Médias','Monica');VID('7 · Médias',63,'Monica',['18','04']);TC('7 · Médias','ITW Radio','Interview radio');TC('7 · Médias','Cahuzac','Story');VID('7 · Médias',67,'Cahuzac story',['07','15']);TC('7 · Médias','Réseaux…');VID('7 · Médias',70,'Réseaux',['20']);TC('7 · Médias','#Covfefe');VID('7 · Médias',72,'#Covfefe : le tweet',1);VID('7 · Médias',73,'Un tweet de BFMTV',1);
 S('7 · Médias','Mehrabian',`<p class="kick">Le non-verbal</p><h2 class="moyen">Le ratio de Mehrabian : 7 / 38 / 55</h2><div id="meh" style="display:flex;flex-direction:column;gap:14px"></div><div class="reponse" id="meh-box">Touchez une barre.</div><p class="note">Ratio à nuancer : il concerne l’interprétation des émotions et attitudes, pas tous les messages.</p>`,{c:'bleu'});
 S('7 · Médias','Gestes',`<p class="kick">En politique</p><h2 class="moyen">Décoder les gestes</h2><div class="chips" id="ges-chips"></div><div class="reponse" id="ges-box" style="min-height:130px"></div><p class="note">Aussi : la voix (ton, débit), rester debout (« je vous domine »), le sourire qui exprime la compétence.</p>`,{c:'sarcelle'});
-VID('7 · Médias',84,'Le non-verbal à l’écran',['09','17','14']);TC('7 · Médias','La vie, la vraie','Pensez aux accessoires, pensez à l’attitude, toujours…');
+VID('7 · Médias',84,'Le non-verbal à l’écran',['09','17','14a','14b']);TC('7 · Médias','La vie, la vraie','Pensez aux accessoires, pensez à l’attitude, toujours…');
 
 // ---------- 8 QUIZ / 9 SIM
 CH('8 · Quiz','08','Quiz','8 questions pour tester vos acquis.');
@@ -266,7 +267,7 @@ CH('9 · Au boulot','09','Au boulot','Une crise à gérer, à vous de jouer.');
 VID('9 · Au boulot',91,'Au boulot !',1);
 S('9 · Au boulot','Simulateur',`<p class="kick">Simulateur</p><div id="sim" style="display:flex;flex-direction:column;gap:20px"></div>`,{c:'rose'});
 S('Fin','À vous',`<p class="kick">À retenir</p><h2 style="font-size:84px">Anticiper. Se préparer. <mark>Réagir vite.</mark> Conclure.</h2><p class="lead">Dans l’heure, un porte-parole calme, un message par cible.</p>`,{c:'bleu'});
-VID('Fin',92,'The End',1);VID('Fin',93,'Jeu d’influences',['11']);
+VID('Fin',92,'The End',1);VID('Fin',93,'Jeu d’influences',['11a','11b','11c','11d']);
 
 // ---------- build
 const deck=$('#deck');
@@ -296,7 +297,7 @@ const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h);
 // tap on slide background advances? no: keep explicit controls.
 
 document.querySelectorAll('.vid:not(.img)').forEach(sl=>{const v=sl.querySelector('video');
-sl.querySelectorAll('.clips .btn').forEach(b=>b.onclick=()=>{sl.querySelectorAll('.clips .btn').forEach(x=>x.classList.toggle('on',x===b));v.src='videos/v'+b.dataset.v+'.mp4';sl.querySelector('.ct').textContent=b.textContent;v.load();v.play().catch(()=>{})});
+sl.querySelectorAll('.clips .btn').forEach(b=>b.onclick=()=>{sl.querySelectorAll('.clips .btn').forEach(x=>x.classList.toggle('on',x===b));v.dataset.f='';v.onerror=()=>{if(!v.dataset.f){v.dataset.f=1;v.src='videos/v'+b.dataset.v+'.mp4'}};v.src=VB+'v'+b.dataset.v+'.mp4';sl.querySelector('.ct').textContent=b.textContent;v.load();v.play().catch(()=>{})});
 sl.addEventListener('keydown',e=>e.stopPropagation())});
 
 // ---------- LIVE ENGINE (salle WebSocket du site)
